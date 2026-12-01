@@ -1,6 +1,6 @@
 id: stripe
 name: Stripe
-version: 0.1.5
+version: 0.1.6
 hosting: runtime
 description: Customers, products, prices, payment links, checkout, invoices, subscriptions,
   payments, and refunds as a metadata Marketplace App

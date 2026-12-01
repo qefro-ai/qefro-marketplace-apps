@@ -1,6 +1,6 @@
 id: calendly
 name: Calendly
-version: 0.1.5
+version: 0.1.6
 hosting: runtime
 description: Event types, scheduled events, invitees, and cancellations as a metadata
   Marketplace App
