@@ -8,8 +8,6 @@
   title: Dashboard
   layout: dashboard-grid
   widgets:
-  - widget: intro
-    span: 12
   - widget: metric_total_invoiced
     span: 3
   - widget: metric_total_paid

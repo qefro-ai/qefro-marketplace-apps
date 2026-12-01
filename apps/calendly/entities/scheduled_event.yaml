@@ -7,6 +7,10 @@ allocate_code:
   prefix: B-
   start: 1001
 fields:
+  - name: event_type_id
+    type: relation
+    ref_entity: event_type
+    label: Event type
   - name: name
     type: string
     required: true

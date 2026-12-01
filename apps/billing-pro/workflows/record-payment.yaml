@@ -6,29 +6,103 @@ surfaces:
 trigger:
   type: conversation
 steps:
+- id: check_record_context
+  type: condition
+  when: entity == 'invoice'
+  then: check_record_id
+  else: ask_invoice_number
+- id: check_record_id
+  type: condition
+  when: record_id exists
+  then: load_record_invoice
+  else: ask_invoice_number
+- id: load_record_invoice
+  type: tool
+  tool: entity.invoice.get
+  execution: runtime
+  output: invoice
+  next: check_invoice
+  input_map:
+    id: record_id
+- id: ask_invoice_number
+  type: ask
+  field: invoice_number
+  input_schema: {type: string, title: Invoice number, minLength: 1}
+  message: Enter the invoice number shown on the bill.
 - id: list_invoices
   type: tool
   tool: entity.invoice.list
   execution: runtime
   output: invoices
   input_map:
-    limit: $literal:20
+    filter.invoice_number: invoice_number
+    filter.outstanding_amount.$gt: $literal:0
 - id: ask_id
   type: ask
-  field: id
+  field: selected_invoice_id
+  input_schema: {type: string, title: Selected invoice ID, minLength: 1}
   message: "💰 Which invoice was paid?"
-  empty_message: "There are no unpaid invoices right now."
+  empty_message: "No outstanding invoice matches that number. Check the number on the bill and try again."
   choices_from: invoices
   title_field: invoice_number
   value_field: id
   chip_prefix: invoice
+- id: load_invoice
+  type: tool
+  tool: entity.invoice.get
+  execution: runtime
+  output: invoice
+  input_map:
+    id: selected_invoice_id
+- id: check_invoice
+  type: condition
+  when: invoice.status == 'issued'
+  then: check_balance
+  else: check_partial
+- id: check_partial
+  type: condition
+  when: invoice.status == 'partially_paid'
+  then: check_balance
+  else: check_overdue
+- id: check_overdue
+  type: condition
+  when: invoice.status == 'overdue'
+  then: check_balance
+  else: reject_invoice
+- id: reject_invoice
+  type: message
+  message: "Invoice {{invoice.invoice_number}} is {{invoice.status}} and cannot receive a payment."
+- id: finish_rejected
+  type: complete
+- id: check_balance
+  type: condition
+  when: invoice.outstanding_amount > 0
+  then: ask_amount
+  else: reject_invoice
 - id: ask_amount
   type: ask
   field: amount
+  input_schema: {type: number, title: Payment amount, minimum: 0.01}
   message: "💰 Payment amount?"
+- id: check_positive
+  type: condition
+  when: amount > 0
+  then: check_amount
+  else: invalid_amount
+- id: check_amount
+  type: condition
+  when: amount <= invoice.outstanding_amount
+  then: ask_method
+  else: invalid_amount
+- id: invalid_amount
+  type: message
+  message: "Enter a positive payment up to the outstanding balance of {{invoice.outstanding_amount}}."
+- id: finish_invalid
+  type: complete
 - id: ask_method
   type: ask
   field: method
+  input_schema: {type: string, title: Payment method, enum: [cash, bank_transfer, card, upi, cheque, other]}
   message: "💳 Payment method?"
   choices:
   - id: cash
@@ -46,10 +120,12 @@ steps:
 - id: ask_reference
   type: ask
   field: reference
+  input_schema: {type: string, title: Payment reference}
   message: "🔖 Payment reference (UTR / cheque / none)?"
 - id: ask_payment_date
   type: ask
   field: payment_date
+  input_schema: {type: string, title: Payment date, format: date}
   message: "📅 Payment date?"
 - id: run
   type: tool
@@ -58,22 +134,24 @@ steps:
   output: payment
   input_map:
     amount: amount
-    currency: currency
+    once_per_execution: $literal:true
+    person_id: invoice.person_id
+    currency: invoice.currency
     payment_date: payment_date
     method: method
     reference: reference
-    notes: notes
     status: $literal:received
 - id: allocate
   type: tool
   tool: entity.payment_allocation.create
   execution: runtime
   input_map:
+    once_per_execution: $literal:true
     payment_id: payment.id
-    invoice_id: id
+    invoice_id: invoice.id
     amount: amount
 - id: confirm
   type: message
-  message: "✅ Payment of {{amount}} recorded and allocated to invoice {{id}}."
+  message: "✅ Payment of {{amount}} recorded and allocated to invoice {{invoice.invoice_number}}."
 - id: done
   type: complete

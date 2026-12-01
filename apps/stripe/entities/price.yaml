@@ -4,7 +4,8 @@ name: Price
 description: "Price for a catalog product"
 fields:
   - name: product_id
-    type: string
+    type: relation
+    ref_entity: product
     required: true
   - name: unit_amount
     type: integer

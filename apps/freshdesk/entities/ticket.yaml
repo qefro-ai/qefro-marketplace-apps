@@ -7,6 +7,10 @@ allocate_code:
   prefix: T-
   start: 1001
 fields:
+  - name: agent_id
+    type: relation
+    ref_entity: agent
+    label: Agent
   - name: subject
     type: string
     required: true

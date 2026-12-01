@@ -3,6 +3,10 @@ provider_mirror: Stripe
 name: Refund
 description: "Refund against a payment"
 fields:
+  - name: payment_record
+    type: relation
+    ref_entity: payment
+    label: Payment
   - name: amount
     type: integer
   - name: payment_intent

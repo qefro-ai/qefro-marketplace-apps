@@ -4,6 +4,10 @@ scope: customer
 name: Invitee
 description: "Event invitee bound to Person"
 fields:
+  - name: scheduled_event_id
+    type: relation
+    ref_entity: scheduled_event
+    label: Scheduled event
   - name: name
     type: string
   - name: email

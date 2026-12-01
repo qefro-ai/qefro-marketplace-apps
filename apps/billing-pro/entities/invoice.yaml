@@ -152,6 +152,8 @@ views:
   title_field: invoice_number
   status_field: status
 ui:
+  actions:
+    order: [record-payment]
   style: modern
   list:
     default_view: table

@@ -2,6 +2,8 @@
   title: Dashboard
   layout: dashboard-grid
   widgets:
+  - widget: send_form
+    span: 12
   - widget: intro
     span: 12
   - widget: metric_message_template

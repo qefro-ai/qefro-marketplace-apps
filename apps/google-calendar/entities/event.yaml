@@ -7,6 +7,10 @@ allocate_code:
   prefix: E-
   start: 1001
 fields:
+  - name: calendar_id
+    type: relation
+    ref_entity: calendar
+    label: Calendar
   - name: summary
     type: string
     required: true

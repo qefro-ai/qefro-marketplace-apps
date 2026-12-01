@@ -212,6 +212,16 @@ class PackageConventionTests(unittest.TestCase):
                 self.assertFalse(list(app.glob("**/*.ts")))
                 self.assertFalse(list(app.glob("**/*.go")))
 
+    def test_relationship_targets_resolve_in_the_same_package(self):
+        for app in app_dirs():
+            entities = {p.stem: load_yaml(p) for p in (app / "entities").glob("*.yaml")}
+            for entity, schema in entities.items():
+                for field in schema.get("fields", []):
+                    if field.get("type") != "relation":
+                        continue
+                    with self.subTest(app=app.name, entity=entity, field=field["name"]):
+                        self.assertIn(field.get("ref_entity"), {*entities, "person"})
+
     def test_manifest_sections_match_files(self):
         for app in app_dirs():
             with self.subTest(app=app.name):
@@ -1093,7 +1103,9 @@ class BillingProTests(unittest.TestCase):
             "create-product": ["entity.product.create"],
             "create-invoice": ["entity.invoice.create"],
             "record-payment": [
+                "entity.invoice.get",
                 "entity.invoice.list",
+                "entity.invoice.get",
                 "entity.payment.create",
                 "entity.payment_allocation.create",
             ],
@@ -1119,6 +1131,21 @@ class BillingProTests(unittest.TestCase):
             self.assertNotIn("person_id:", text)
             if flow_id in {"record-payment", "allocate-payment"}:
                 self.assertNotIn("entity.invoice.update", tools)
+
+    def test_record_payment_uses_selected_invoice_and_retryable_writes(self):
+        flow = load_yaml(self.APP / "workflows" / "record-payment.yaml")
+        steps = {step["id"]: step for step in flow["steps"]}
+        self.assertEqual(steps["list_invoices"]["input_map"], {
+            "filter.invoice_number": "invoice_number",
+            "filter.outstanding_amount.$gt": "$literal:0",
+        })
+        self.assertEqual(steps["load_invoice"]["input_map"]["id"], steps["ask_id"]["field"])
+        self.assertEqual(steps["run"]["input_map"]["person_id"], "invoice.person_id")
+        self.assertEqual(steps["run"]["input_map"]["currency"], "invoice.currency")
+        self.assertEqual(steps["allocate"]["input_map"]["invoice_id"], "invoice.id")
+        self.assertEqual(steps["allocate"]["input_map"]["payment_id"], "payment.id")
+        for step_id in ("run", "allocate"):
+            self.assertEqual(steps[step_id]["input_map"]["once_per_execution"], "$literal:true")
 
     def test_ui_hosts_and_dashboard_metrics(self):
         pages = load_yaml(self.APP / "ui" / "pages.yaml")

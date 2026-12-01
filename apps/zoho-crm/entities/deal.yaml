@@ -6,6 +6,10 @@ allocate_code:
   prefix: D-
   start: 1001
 fields:
+  - name: account_id
+    type: relation
+    ref_entity: account
+    label: Account
   - name: deal_name
     type: string
     required: true

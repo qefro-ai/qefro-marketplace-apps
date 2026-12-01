@@ -2,6 +2,10 @@ id: appointment_slot
 name: Appointment slot
 description: Bookable practitioner time window
 fields:
+- name: practitioner_id
+  type: relation
+  ref_entity: practitioner
+  label: Practitioner
 - name: practitioner_name
   type: string
   required: true

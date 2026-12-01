@@ -4,7 +4,8 @@ name: Variant
 description: Sellable option of a product (size, color, SKU)
 fields:
   - name: product_id
-    type: string
+    type: relation
+    ref_entity: product
     description: Owning product document id
   - name: title
     type: string

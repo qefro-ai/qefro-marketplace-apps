@@ -1,6 +1,6 @@
 id: whatsapp-business
 name: WhatsApp Business
-version: 0.1.5
+version: 0.1.6
 hosting: runtime
 description: Cloud API contacts, templates, outbound messages, and message events
   as a metadata Marketplace App
@@ -16,7 +16,6 @@ connections:
 - whatsapp-business
 http_tools:
 - list_templates
-- send_template_message
 - send_text_message
 - get_contact
 entities:
@@ -53,12 +52,6 @@ triggers:
     intents:
     - send a whatsapp template
     - send template message
-    confirmation:
-      reply_signals:
-      - sent
-      required_slots:
-      - template_name
-  confirmation_message: WhatsApp accepted the template send for {{template_name}}.
 - id: send_text_message
   workflow: send-text-message
   input_variable: text_input

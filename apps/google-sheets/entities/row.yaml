@@ -3,6 +3,10 @@ provider_mirror: Google Sheets
 name: Row
 description: "Three-column preview shape for staff screens. The Append workflow writes the connected spreadsheet. Rows saved here are not sheet cells."
 fields:
+  - name: sheet_record
+    type: relation
+    ref_entity: sheet
+    label: Sheet
   - name: col1
     type: string
   - name: col2

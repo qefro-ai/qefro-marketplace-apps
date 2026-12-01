@@ -2,24 +2,12 @@
   type: form
   title: Send template
   options:
+    mode: whatsapp_template
     fields:
-    - name: phone_number_id
-      label: Phone number id
-      type: text
-      required: true
     - name: destination_number
-      label: Destination number
+      label: Recipient with country code
       type: text
       required: true
-    - name: template_name
-      label: Template
-      type: text
-      required: true
-    - name: language
-      label: Language
-      type: text
-      required: true
-    submit_label: Send
     action:
       trigger: send-template-message
 - id: messages_status

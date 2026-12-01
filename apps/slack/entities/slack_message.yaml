@@ -3,6 +3,10 @@ provider_mirror: Slack
 name: Message
 description: "Channel message"
 fields:
+  - name: channel_record
+    type: relation
+    ref_entity: channel
+    label: Channel
   - name: channel
     type: string
     required: true

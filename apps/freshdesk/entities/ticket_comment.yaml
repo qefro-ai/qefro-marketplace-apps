@@ -7,4 +7,5 @@ fields:
     type: string
     required: true
   - name: ticket_id
-    type: string
+    type: relation
+    ref_entity: ticket

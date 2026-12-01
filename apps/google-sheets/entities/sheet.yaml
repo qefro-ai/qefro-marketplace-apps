@@ -3,6 +3,10 @@ provider_mirror: Google Sheets
 name: Sheet
 description: "Tab inside a spreadsheet"
 fields:
+  - name: spreadsheet_record
+    type: relation
+    ref_entity: spreadsheet
+    label: Spreadsheet
   - name: title
     type: string
     required: true
