@@ -29,7 +29,6 @@ how you build a Marketplace App.
 | [`apps/google-sheets`](./apps/google-sheets) | `google-sheets` | Spreadsheets | Generic HTTP |
 | [`apps/freshdesk`](./apps/freshdesk) | `freshdesk` | Support | Generic HTTP |
 | [`apps/zoho-crm`](./apps/zoho-crm) | `zoho-crm` | CRM | Generic HTTP |
-| [`apps/whatsapp-business`](./apps/whatsapp-business) | `whatsapp-business` | Messaging | Generic HTTP (Cloud API; not ACS WhatsApp ingest) |
 | [`apps/calendly`](./apps/calendly) | `calendly` | Scheduling | Generic HTTP |
 | [`apps/slack`](./apps/slack) | `slack` | Collaboration | Generic HTTP |
 | [`apps/restaurant-pro`](./apps/restaurant-pro) | `restaurant-pro` | Hospitality (Pro) | `entity.*` managed storage |

@@ -627,7 +627,6 @@ class NewAppCoverageTests(unittest.TestCase):
         "google-sheets",
         "freshdesk",
         "zoho-crm",
-        "whatsapp-business",
         "calendly",
         "slack",
         "appointment",
@@ -1733,7 +1732,6 @@ class CompatibilityContractTests(unittest.TestCase):
             "slack",
             "stripe",
             "travel-agency-pro",
-            "whatsapp-business",
             "woocommerce",
             "zoho-crm",
         ):
@@ -2602,7 +2600,6 @@ class BusinessOwnerHonestyTests(unittest.TestCase):
         "shopify",
         "slack",
         "stripe",
-        "whatsapp-business",
         "woocommerce",
         "zoho-crm",
     )

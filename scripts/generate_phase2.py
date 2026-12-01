@@ -275,116 +275,6 @@ Lead email uses parameter `lead_email`, never `email`, so callers cannot overrid
     )
 
 
-def whatsapp_business_app() -> None:
-    conn = "whatsapp-business"
-    write_http_app(
-        {
-            "id": "whatsapp-business-runtime",
-            "name": "WhatsApp Business",
-            "description": "Cloud API contacts, templates, outbound messages, and message events as a metadata Marketplace App",
-            "category": "messaging",
-            "tags": ["whatsapp", "messaging", "runtime"],
-            "comments": [
-                "WhatsApp Business Cloud API — metadata Marketplace App.",
-                "This is not the Qefro WhatsApp channel ingest. It does not replace ACS WhatsApp.",
-                "No Meta SDK or webhook server in this package.",
-            ],
-            "connection": {
-                "id": conn,
-                "auth_type": "bearer",
-                "webhooks": {
-                    "hmac": {
-                        "algorithm": "hmac-sha256",
-                        "encoding": "hex",
-                        "header": "X-Hub-Signature-256",
-                        "key_source": "app_client",
-                    },
-                    "identity_header": "X-Hub-Account-Id",
-                    "topic_header": "X-Hub-Event",
-                    "event_id_header": "X-Hub-Delivery-Id",
-                    "topics": {
-                        "messages": "message.inbound",
-                        "message_status": "message.status",
-                        "message_template_status_update": "template.updated",
-                    },
-                },
-            },
-            "tools": [
-                get_tool("list_templates", "Staff-only message template list", conn, "/v21.0/{waba_id}/message_templates", items="data"),
-                write_tool("send_template_message", "Staff-only send a template message to a WhatsApp number collected as a slot (not Hub phone override)", conn, "POST", "/v21.0/{phone_number_id}/messages", body={"messaging_product": "whatsapp", "to": "{destination_number}", "type": "template", "template": {"name": "{template_name}", "language": {"code": "{language}"}}}),
-                write_tool("send_text_message", "Staff-only send a text message", conn, "POST", "/v21.0/{phone_number_id}/messages", body={"messaging_product": "whatsapp", "to": "{destination_number}", "type": "text", "text": {"body": "{body}"}}),
-                get_tool("get_contact", "Staff-only look up a Cloud API contact by wa_id", conn, "/v21.0/{phone_number_id}/contacts", query={"wa_id": "{wa_id}"}, paginate=False),
-            ],
-            "entities": [
-                {"id": "wa_contact", "name": "WhatsApp contact", "description": "Cloud API contact bound to Person", "fields": [field("wa_id", "string", True), field("name", "string"), person_field("Existing Qefro Person identity")]},
-                {"id": "message_template", "name": "Message template", "description": "Approved Cloud API template", "fields": [field("name", "string", True), field("language", "string"), enum_field("status", ["APPROVED", "PENDING", "REJECTED"])]},
-                {"id": "outbound_message", "name": "Outbound message", "description": "Staff-sent Cloud API message", "fields": [field("destination_number", "string", True), field("template_name", "string"), enum_field("status", ["queued", "sent", "delivered", "read", "failed"])]},
-            ],
-            "flows": [
-                {"id": "send-template-message", "name": "Send template message", "description": "Send a WhatsApp template through generic Runtime HTTP", "tool": "send_template_message", "ask": {"field": "phone_number_id", "message": "Which phone-number id should send?"}, "extra_asks": [{"field": "waba_id", "message": "WABA id (if needed for templates)?"}, {"field": "destination_number", "message": "Destination WhatsApp number?"}, {"field": "template_name", "message": "Template name?"}, {"field": "language", "message": "Template language code?"}], "confirm": "Template {{template_name}} sent."},
-                {"id": "send-text-message", "name": "Send text message", "description": "Send a WhatsApp text through generic Runtime HTTP", "tool": "send_text_message", "ask": {"field": "phone_number_id", "message": "Which phone-number id should send?"}, "extra_asks": [{"field": "destination_number", "message": "Destination WhatsApp number?"}, {"field": "body", "message": "Message text?"}], "confirm": "Message sent to {{destination_number}}."},
-                {"id": "list-templates", "name": "List templates", "description": "List Cloud API templates through generic Runtime HTTP", "tool": "list_templates", "ask": {"field": "waba_id", "message": "Which WABA id?"}, "confirm": "Here are the templates.\n{{items_text}}"},
-            ],
-            "events": ["message.inbound", "message.status", "template.updated"],
-            "triggers": [
-                trigger("send_template_message", "send-template-message", "template_input", ["send a whatsapp template", "send template message"], ["sent"], ["template_name"], "Template {{template_name}} sent."),
-                trigger("send_text_message", "send-text-message", "text_input", ["send a whatsapp message", "send text on whatsapp"], ["sent"], ["destination_number"], "Message sent to {{destination_number}}."),
-                trigger("list_templates", "list-templates", "template_list", ["list whatsapp templates", "show message templates"], ["templates"], ["waba_id"], "Here are the templates."),
-            ],
-            "slots": [
-                slot("phone_number_id", ["phone number id", "sender id"], "string"),
-                slot("waba_id", ["waba", "business account"], "string"),
-                slot("destination_number", ["destination", "whatsapp number", "to"], "string"),
-                slot("template_name", ["template"], "string"),
-                slot("language", ["language", "locale"], "string"),
-                slot("body", ["message", "text"], "string"),
-                slot("wa_id", ["wa id", "contact id"], "string"),
-            ],
-            "intro": "Metadata Marketplace App for Meta Cloud API. This is not Qefro WhatsApp channel ingest. Staff send tools; inbound and status arrive as Business Events from webhooks. Surface restrictions stay staff or customer in metadata — never channel branches.",
-            "theme": {"primary": "#25d366", "secondary": "#075e54", "accent": "#128c7e", "background": "#f0f2f5", "surface": "#ffffff", "text": "#111b21"},
-            "sources": [("wa_contacts", "wa_contact"), ("templates", "message_template"), ("messages", "outbound_message")],
-            "tables": [
-                {"id": "templates_table", "title": "Templates", "source": "templates", "icon": "list", "columns": [{"key": "name", "header": "Name"}, {"key": "status", "header": "Status"}]},
-                {"id": "messages_table", "title": "Outbound", "source": "messages", "icon": "activity", "columns": [{"key": "destination_number", "header": "To"}, {"key": "status", "header": "Status"}]},
-                {"id": "contacts_table", "title": "WA contacts", "source": "wa_contacts", "icon": "users", "columns": [{"key": "name", "header": "Name"}, {"key": "wa_id", "header": "WA id"}]},
-            ],
-            "form": {
-                "id": "send_form",
-                "title": "Send template",
-                "page": "messages",
-                "trigger": "send-template-message",
-                "submit_label": "Send",
-                "fields": [
-                    {"name": "phone_number_id", "label": "Phone number id", "type": "text", "required": True},
-                    {"name": "destination_number", "label": "Destination number", "type": "text", "required": True},
-                    {"name": "template_name", "label": "Template", "type": "text", "required": True},
-                    {"name": "language", "label": "Language", "type": "text", "required": True},
-                ],
-            },
-            "status": {"id": "messages_status", "title": "Outbound", "source": "messages", "label_field": "destination_number"},
-            "readme": _readme(
-                "WhatsApp Business Cloud API",
-                "whatsapp-business-runtime",
-                """## Connection
-
-Bearer system-user token. Host typically `graph.facebook.com`. `phone_number_id` / `waba_id` are staff parameters, not secrets and not Hub `phone`.
-
-This app does **not** replace Qefro's WhatsApp channel. Surface restrictions stay `staff` / `customer` in metadata.
-
-## CRM Automation examples
-
-- `message.inbound` → create CRM activity, notify staff
-- `message.status` → update conversation state
-
-## Webhooks
-
-`X-Hub-Signature-256` hex HMAC (`sha256=` prefix is already stripped by generic hex verify). Topic/identity headers may need JSON-body mapping if Meta does not send them.
-""",
-            ),
-        }
-    )
-
-
 def calendly_app() -> None:
     conn = "calendly"
     write_http_app(
@@ -612,7 +502,6 @@ Staff-only notifications. Surfaces are staff. Do not add channel-specific branch
 def generate() -> None:
     freshdesk_app()
     zoho_crm_app()
-    whatsapp_business_app()
     calendly_app()
     slack_app()
 
