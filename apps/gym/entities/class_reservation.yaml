@@ -1,0 +1,50 @@
+id: class_reservation
+name: Class reservation
+description: Seats on a class. relation_caps keeps the sum of seats at or below class capacity.
+  Cancelling sets seats to 0 because the cap does not ignore status. The same member can reserve
+  twice; uniqueness is one field.
+allocate_code:
+  prefix: CR-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: class_session_id
+  type: relation
+  ref_entity: class_session
+  required: true
+- name: session_name
+  type: string
+- name: member_id
+  type: relation
+  ref_entity: member
+  required: true
+- name: seats
+  type: integer
+  required: true
+  default: 1
+- name: status
+  type: enum
+  enum_values:
+  - reserved
+  - cancelled
+  default: reserved
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer
+relation_caps:
+- field: seats
+  relation: class_session_id
+  parent_field: capacity
+status_events:
+  cancelled: class_reservation.cancelled

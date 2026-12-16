@@ -33,6 +33,7 @@ REFERENCE_APPS = (
     "clinic-pro",
     "coworking",
     "inventory-orders",
+    "gym",
 )
 
 FIELD_TYPES = {

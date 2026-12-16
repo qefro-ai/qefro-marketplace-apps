@@ -1,0 +1,33 @@
+id: member_private
+name: Private member notes
+description: Health and emergency details. Split from member so workspace Roles can grant
+  this entity on its own. There is no field-level access list.
+allocate_code:
+  prefix: PV-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: member_id
+  type: relation
+  ref_entity: member
+  required: true
+- name: health_note
+  type: string
+- name: emergency_contact
+  type: string
+- name: emergency_phone
+  type: phone
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+title_field: health_note
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer

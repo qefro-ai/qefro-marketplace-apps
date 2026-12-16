@@ -1,0 +1,23 @@
+id: remind-class
+name: Class reservation reminder
+description: Runs after class_reservation.created. The class_booked template sends the WhatsApp
+  message.
+surfaces:
+- staff
+trigger:
+  type: event
+  event: class_reservation.created
+steps:
+- id: load
+  type: tool
+  tool: entity.class_reservation.get
+  execution: runtime
+  input_map:
+    id: record_id
+  output: reservation
+- id: note
+  type: activity
+  message: Class reminder recorded for {{reservation.session_name}}.
+- id: done
+  type: complete
+  message: Class reminder is queued for WhatsApp template class_booked.

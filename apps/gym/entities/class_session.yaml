@@ -1,0 +1,92 @@
+id: class_session
+name: Class
+description: A class on a trainer's calendar. Exclusive capacity stops a second class for
+  that trainer in the workspace duration when starts_at is a UTC timestamp. Member seats are
+  the capacity integer plus relation_caps on reservations. limited mode is not used.
+allocate_code:
+  prefix: CS-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: branch_id
+  type: relation
+  ref_entity: branch
+  required: true
+- name: trainer_id
+  type: relation
+  ref_entity: trainer
+  required: true
+- name: starts_at
+  type: datetime
+  required: true
+- name: date
+  type: date
+- name: time
+  type: string
+- name: capacity
+  type: integer
+  required: true
+  default: 10
+  description: Seat ceiling for relation_caps. Not availability.capacity.mode limited.
+- name: reserved_seats
+  type: integer
+  computed: true
+  readonly: true
+  description: Sum of reservation seats, including rows later set to 0.
+- name: status
+  type: enum
+  enum_values:
+  - scheduled
+  - cancelled
+  - completed
+  default: scheduled
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict
+status_field: status
+status_events:
+  cancelled: class_session.cancelled
+  completed: class_session.completed
+availability:
+  booking:
+    datetime_field: starts_at
+  capacity:
+    mode: exclusive
+    resource:
+      field: trainer_id
+computed:
+- field: reserved_seats
+  op: relation_sum
+  relation: class_reservation
+  foreign_key: class_session_id
+  sum_field: seats
+views:
+- type: table
+  columns:
+  - name
+  - date
+  - time
+  - capacity
+  - status
+- type: calendar
+  start_field: starts_at
+  title_field: name
+ui:
+  list:
+    default_view: table
+    queues:
+    - id: today
+      label: Today
+      filter:
+        status: scheduled
+      date_window:
+        field: starts_at
+        range: today

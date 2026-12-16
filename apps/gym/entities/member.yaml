@@ -1,0 +1,44 @@
+id: member
+name: Member
+description: Member bound to a Customer Hub Person. Health notes are not stored here.
+allocate_code:
+  prefix: MB-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: display_name
+  type: string
+  required: true
+- name: branch_id
+  type: relation
+  ref_entity: branch
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+- name: attendance_count
+  type: integer
+  computed: true
+  readonly: true
+  description: Count of attendance rows. Not an engagement score.
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  required: true
+title_field: display_name
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer
+computed:
+- field: attendance_count
+  op: relation_count
+  relation: attendance
+  foreign_key: member_id

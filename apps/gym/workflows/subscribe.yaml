@@ -1,0 +1,76 @@
+id: subscribe
+name: Subscribe
+description: Open a subscription. Does not create an invoice and does not check for another
+  active term.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_members
+  type: tool
+  tool: entity.member.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: members
+- id: ask_member
+  type: ask
+  field: member_id
+  message: Which member?
+  choices_from: members
+  title_field: display_name
+  value_field: id
+  chip_prefix: member
+  empty_message: There are no active members.
+- id: list_plans
+  type: tool
+  tool: entity.plan.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: plans
+- id: ask_plan
+  type: ask
+  field: plan_id
+  message: Which plan?
+  choices_from: plans
+  title_field: name
+  value_field: id
+  chip_prefix: plan
+  empty_message: There are no active plans.
+- id: list_branches
+  type: tool
+  tool: entity.branch.list
+  execution: runtime
+  input_map:
+    limit: $literal:20
+  output: branches
+- id: ask_branch
+  type: ask
+  field: branch_id
+  message: Which branch?
+  choices_from: branches
+  title_field: name
+  value_field: id
+  chip_prefix: branch
+  empty_message: There are no branches.
+- id: ask_end
+  type: ask
+  field: end_on
+  message: End date?
+- id: save
+  type: tool
+  tool: entity.subscription.create
+  execution: runtime
+  input_map:
+    member_id: member_id
+    plan_id: plan_id
+    branch_id: branch_id
+    end_on: end_on
+    status: $literal:active
+- id: done
+  type: complete
+  message: Subscription recorded.

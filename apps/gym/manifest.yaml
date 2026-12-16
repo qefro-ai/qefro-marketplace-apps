@@ -1,0 +1,171 @@
+id: gym
+name: Gym
+version: 1.0.0
+hosting: runtime
+description: Branches, memberships, classes, attendance, and billing for a gym.
+category: fitness
+tags:
+- gym
+- membership
+- runtime
+channels:
+- widget
+- whatsapp
+entities:
+- branch
+- member
+- member_private
+- plan
+- subscription
+- trainer
+- attendance
+- class_session
+- class_reservation
+- freeze
+- invoice
+- invoice_line
+- payment
+flows:
+- subscribe
+- renew-subscription
+- freeze-membership
+- end-freeze
+- schedule-class
+- book-class
+- cancel-class-reservation
+- check-in
+- create-invoice
+- add-invoice-line
+- record-payment
+- remind-subscription
+- remind-class
+events:
+- attendance.present
+- class_reservation.cancelled
+- class_reservation.created
+- class_session.cancelled
+- class_session.completed
+- freeze.ended
+- invoice.cancelled
+- invoice.issued
+- invoice.overdue
+- invoice.paid
+- invoice.partially_paid
+- payment.completed
+- payment.failed
+- subscription.cancelled
+- subscription.expired
+- subscription.expiry_due
+- subscription.frozen
+permissions:
+- workflow.execute
+- storage.read
+- storage.write
+- storage.update
+- storage.delete
+capabilities:
+- theme.get
+- user.get
+- tenant.get
+- runtime.query
+- workflow.trigger
+- storage.read
+- storage.write
+settings:
+- key: timezone
+  type: string
+  default: Asia/Kolkata
+  description: IANA timezone for class slots
+- key: duration_minutes
+  type: number
+  default: 60
+  description: One slot length for every class. Plans do not change it.
+- key: start_time
+  type: string
+  default: 06:00
+  description: Opening time HH:MM
+- key: end_time
+  type: string
+  default: '21:00'
+  description: Closing time HH:MM
+- key: closed_days
+  type: string
+  default: ''
+  description: Comma-separated closed weekdays
+- key: date_window_days
+  type: number
+  default: 21
+  description: Days ahead to offer class slots
+- key: blocking_statuses
+  type: string
+  default: scheduled
+  description: Class statuses that occupy a trainer
+- key: currency
+  type: string
+  default: INR
+  description: ISO 4217 code stored as text
+automation_templates:
+- id: membership_expiry_whatsapp
+  name: WhatsApp when a subscription is near its end
+  description: Requires an approved WhatsApp template named membership_expiry.
+  trigger:
+    event: subscription.expiry_due
+  actions:
+  - type: send_whatsapp
+    template: membership_expiry
+    parameters:
+    - '{{person.name}}'
+    - '{{entity.end_on}}'
+    body: Hi {{person.name}}, your membership ends on {{entity.end_on}}.
+- id: class_booked_whatsapp
+  name: WhatsApp when a class seat is reserved
+  description: Requires an approved WhatsApp template named class_booked.
+  trigger:
+    event: class_reservation.created
+  actions:
+  - type: send_whatsapp
+    template: class_booked
+    parameters:
+    - '{{person.name}}'
+    - '{{entity.session_name}}'
+    body: Hi {{person.name}}, your seat for {{entity.session_name}} is reserved.
+triggers:
+- id: subscribe
+  workflow: subscribe
+  input_variable: subscribe_input
+  match:
+    intents:
+    - new membership
+    - subscribe a member
+  confirmation_message: The subscription is recorded.
+- id: book_class
+  workflow: book-class
+  input_variable: class_input
+  match:
+    intents:
+    - book a class
+    - reserve a seat
+  confirmation_message: The seat is reserved.
+- id: check_in
+  workflow: check-in
+  input_variable: check_in_input
+  match:
+    intents:
+    - check in
+    - member arrived
+  confirmation_message: Attendance is recorded.
+conversation_slots:
+- id: date
+  labels:
+  - date
+  - tomorrow
+  - today
+  kind: date
+- id: time
+  labels:
+  - time
+  kind: time
+  chip_prefix: time
+ui:
+  name: Gym
+  navigation_layout: sidebar

@@ -1,0 +1,37 @@
+id: freeze
+name: Freeze
+description: A freeze note. The freeze flow also sets the subscription to frozen. Creating
+  this row on its own does not change the subscription, and it does not move end_on.
+allocate_code:
+  prefix: FZ-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: subscription_id
+  type: relation
+  ref_entity: subscription
+  required: true
+- name: start_on
+  type: date
+  default: current_date
+- name: end_on
+  type: date
+  required: true
+- name: reason
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - ended
+  default: active
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+status_events:
+  ended: freeze.ended

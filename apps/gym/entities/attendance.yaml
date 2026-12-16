@@ -1,0 +1,40 @@
+id: attendance
+name: Attendance
+description: One check-in. The member attendance_count is the number of these rows.
+allocate_code:
+  prefix: AT-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: member_id
+  type: relation
+  ref_entity: member
+  required: true
+- name: branch_id
+  type: relation
+  ref_entity: branch
+  required: true
+- name: attended_on
+  type: date
+  default: current_date
+- name: status
+  type: enum
+  enum_values:
+  - present
+  default: present
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer
+status_events:
+  present: attendance.present

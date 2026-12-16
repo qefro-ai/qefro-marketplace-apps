@@ -1,0 +1,61 @@
+- id: dashboard
+  title: Dashboard
+  layout: dashboard-grid
+  widgets:
+  - widget: intro
+    span: 12
+  - widget: metric_members
+    span: 3
+  - widget: metric_subscriptions
+    span: 3
+  - widget: metric_attendance
+    span: 3
+  - widget: metric_classes
+    span: 3
+  - widget: chart_subscriptions
+    span: 12
+- id: branches
+  title: Branches
+  entity: branch
+- id: members
+  title: Members
+  entity: member
+- id: private-notes
+  title: Private notes
+  entity: member_private
+- id: plans
+  title: Plans
+  entity: plan
+- id: subscriptions
+  title: Subscriptions
+  entity: subscription
+- id: trainers
+  title: Trainers
+  entity: trainer
+- id: attendance
+  title: Attendance
+  entity: attendance
+- id: classes
+  title: Classes
+  entity: class_session
+- id: reservations
+  title: Reservations
+  entity: class_reservation
+- id: freezes
+  title: Freezes
+  entity: freeze
+- id: invoices
+  title: Invoices
+  entity: invoice
+- id: payments
+  title: Payments
+  entity: payment
+- id: contacts
+  title: Contacts
+  host: contacts
+- id: automations
+  title: Automations
+  host: automations
+- id: roles
+  title: Roles
+  host: roles

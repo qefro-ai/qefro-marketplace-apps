@@ -1,0 +1,52 @@
+id: check-in
+name: Check in
+description: Record one attendance row. Does not check the subscription end date.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_members
+  type: tool
+  tool: entity.member.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: members
+- id: ask_member
+  type: ask
+  field: member_id
+  message: Which member is checking in?
+  choices_from: members
+  title_field: display_name
+  value_field: id
+  chip_prefix: member
+  empty_message: There are no active members.
+- id: list_branches
+  type: tool
+  tool: entity.branch.list
+  execution: runtime
+  input_map:
+    limit: $literal:20
+  output: branches
+- id: ask_branch
+  type: ask
+  field: branch_id
+  message: Which branch?
+  choices_from: branches
+  title_field: name
+  value_field: id
+  chip_prefix: branch
+  empty_message: There are no branches.
+- id: save
+  type: tool
+  tool: entity.attendance.create
+  execution: runtime
+  input_map:
+    member_id: member_id
+    branch_id: branch_id
+    status: $literal:present
+- id: done
+  type: complete
+  message: Attendance recorded.

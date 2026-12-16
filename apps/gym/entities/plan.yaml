@@ -1,0 +1,40 @@
+id: plan
+name: Plan
+description: Membership plan. Period is a label. It does not change billing or the class duration.
+allocate_code:
+  prefix: PN-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: period
+  type: enum
+  enum_values:
+  - monthly
+  - quarterly
+  - annual
+  default: monthly
+- name: price
+  type: float
+  format: currency
+  required: true
+- name: currency
+  type: string
+  default_from_setting: currency
+  description: ISO 4217 code stored as text. There is no currency field type.
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict

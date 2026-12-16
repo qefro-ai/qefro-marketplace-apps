@@ -1,0 +1,111 @@
+id: schedule-class
+name: Schedule a class
+description: Book a trainer with the availability runtime, then create the class. Member seats
+  are the capacity number on the class.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_trainers
+  type: tool
+  tool: entity.trainer.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: trainers
+- id: ask_trainer
+  type: ask
+  field: trainer_id
+  message: Which trainer?
+  choices_from: trainers
+  title_field: name
+  value_field: id
+  chip_prefix: trainer
+  empty_message: There are no active trainers.
+- id: list_branches
+  type: tool
+  tool: entity.branch.list
+  execution: runtime
+  input_map:
+    limit: $literal:20
+  output: branches
+- id: ask_branch
+  type: ask
+  field: branch_id
+  message: Which branch?
+  choices_from: branches
+  title_field: name
+  value_field: id
+  chip_prefix: branch
+  empty_message: There are no branches.
+- id: ask_name
+  type: ask
+  field: name
+  message: Class name?
+- id: ask_capacity
+  type: ask
+  field: capacity
+  message: How many seats?
+- id: list_dates
+  type: tool
+  tool: entity.class_session.availability
+  execution: runtime
+  input_map:
+    kind: $literal:dates
+    trainer_id: trainer_id
+  output: available_dates
+- id: ask_date
+  type: ask
+  field: date
+  message: Which date?
+  choices_from: available_dates
+  title_field: label
+  value_field: id
+  chip_prefix: date
+  empty_message: There are no open dates for this trainer.
+- id: list_slots
+  type: tool
+  tool: entity.class_session.availability
+  execution: runtime
+  input_map:
+    kind: $literal:slots
+    date: date
+    trainer_id: trainer_id
+  output: available_slots
+- id: ask_time
+  type: ask
+  field: time
+  message: Which time?
+  choices_from: available_slots
+  title_field: label
+  value_field: id
+  chip_prefix: time
+  empty_message: There are no open times on that date.
+- id: validate_slot
+  type: tool
+  tool: entity.class_session.availability
+  execution: runtime
+  input_map:
+    kind: $literal:validate
+    date: date
+    time: time
+    trainer_id: trainer_id
+  output: slot_check
+- id: save
+  type: tool
+  tool: entity.class_session.create
+  execution: runtime
+  input_map:
+    name: name
+    branch_id: branch_id
+    trainer_id: trainer_id
+    capacity: capacity
+    starts_at: starts_at
+    date: date
+    time: time
+    status: $literal:scheduled
+- id: done
+  type: complete
+  message: Class scheduled.

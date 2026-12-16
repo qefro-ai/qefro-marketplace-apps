@@ -1,0 +1,50 @@
+- id: intro
+  type: markdown
+  title: Gym
+  options:
+    content: Branches, members, classes, attendance, and billing.
+- id: metric_members
+  type: metric
+  title: Members
+  source: members
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: members
+- id: metric_subscriptions
+  type: metric
+  title: Subscriptions
+  source: subscriptions
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: subscriptions
+- id: metric_attendance
+  type: metric
+  title: Attendance
+  source: attendance
+  options:
+    aggregate: count
+    rows_path: items
+    label: Check-ins
+    navigate_to: attendance
+- id: metric_classes
+  type: metric
+  title: Classes
+  source: classes
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: classes
+- id: chart_subscriptions
+  type: chart
+  title: Subscriptions by status
+  source: subscriptions
+  options:
+    kind: bar
+    aggregate: count
+    group_by: status
+    empty_title: No subscriptions yet.
