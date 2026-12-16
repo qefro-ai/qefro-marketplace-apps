@@ -25,3 +25,12 @@
 - id: payments
   type: entity
   target: payment
+- id: departments
+  type: entity
+  target: department
+- id: schedules
+  type: entity
+  target: schedule
+- id: follow_ups
+  type: entity
+  target: follow_up

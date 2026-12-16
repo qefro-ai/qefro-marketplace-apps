@@ -9,9 +9,10 @@ This is a metadata-only Qefro Marketplace App executed by Qefro Runtime.
 
 ## What it does
 
-Complete clinic management: patients, practitioners, slots, appointments, visits,
-treatments, prescriptions, invoices, and payments — all as declarative entities
-interpreted by the generic Runtime.
+Complete clinic management: patients, practitioners, departments, schedules,
+slots, appointments, consultation visits, treatments, prescriptions, invoices,
+payments, and follow-ups — all as declarative entities interpreted by the
+generic Runtime.
 
 ## Entities
 
@@ -25,7 +26,10 @@ interpreted by the generic Runtime.
 | `treatment` | Treatments within a visit |
 | `prescription` | Medication orders |
 | `invoice` | Patient billing |
-| `payment` | Payments against invoices |
+| `payment` | Payments against invoices. `relation_caps` keeps allocations within the invoice amount. |
+| `department` | Department roster |
+| `schedule` | Weekly practitioner hours. Not the booking grid. |
+| `follow_up` | Planned follow-up with a due-date watch |
 
 Sensitive clinical fields (`blood_group`, `diagnosis`) exist for staff EntityService
 use. Customer conversation workflows do not ask for or surface them.
@@ -90,3 +94,14 @@ EntityService / FlowRunner / RuntimeAdapter
         ↓
 managed storage · events · Automations host · UI host
 ```
+
+## What this package does not claim
+
+The metadata contract cannot express these requested behaviors, so they are not declared:
+
+- Named staff roles (receptionist, doctor, billing, manager) and per-field grants. `agent.roles` only documents `customer` and `business`, and this repository rejects an `agent:` block. The host Roles page is where a workspace assigns `entity.<name>.<action>`. `date_tasks.team: receptionist` is a task label, not access control.
+- A WhatsApp send step. `remind-appointment` uses `activity` and `complete`. Delivery is the `appointment_reminder` and `follow_up_reminder` automation templates.
+- Per-practitioner booking hours. `schedule` stores weekday rows. Slot generation uses the workspace settings (`timezone`, `duration_minutes`, `start_time`, `end_time`, `closed_days`, `date_window_days`, `blocking_statuses`).
+- Overlap across two resources. `availability.capacity.mode: exclusive` on `practitioner_id` is the one resource the contract can lock. A patient can still hold two appointments with two practitioners at the same time. Insert and update route to conflict detection only when `scheduled_at` is a UTC timestamp; the conflict window uses entity `duration_minutes` or 60 minutes when that value is absent. This package keeps duration in settings, matching the structural/operating split.
+- Autonomous diagnosis or treatment. `visit.diagnosis` and `visit.notes` are staff text. No flow asks a model to diagnose or prescribe.
+- Audit configuration. The runtime appends `entity_mutation_audit` on mutation. `concurrency: optimistic` on appointment, visit, treatment, invoice, and payment requires `version` on update. Cancel, reschedule, and check-in send it.

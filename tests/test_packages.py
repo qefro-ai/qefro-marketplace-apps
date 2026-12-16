@@ -2370,7 +2370,11 @@ class AutomationTemplateTests(unittest.TestCase):
                 "offer_message_whatsapp",
             },
             "real-estate-pro": {"follow_up_lead_created", "viewing_booked_whatsapp"},
-            "clinic-pro": {"follow_up_patient_created", "appointment_booked_whatsapp"},
+            "clinic-pro": {
+                "follow_up_patient_created",
+                "appointment_booked_whatsapp",
+                "follow_up_due_whatsapp",
+            },
         }
         for app_id, ids in expected.items():
             app = APPS / app_id

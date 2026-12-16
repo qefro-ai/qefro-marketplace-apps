@@ -7,6 +7,10 @@ fields:
   required: true
 - name: specialty
   type: string
+- name: department_id
+  type: relation
+  ref_entity: department
+  label: Department
 - name: email
   type: email
 - name: phone

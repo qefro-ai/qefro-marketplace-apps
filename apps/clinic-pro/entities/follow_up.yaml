@@ -1,0 +1,58 @@
+id: follow_up
+scope: customer
+name: Follow-up
+description: Planned follow-up after a visit. Reminder delivery uses the follow_up_reminder automation template.
+allocate_code:
+  prefix: FU-
+  start: 1001
+  field: code
+title_field: patient_name
+status_field: status
+concurrency: optimistic
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: appointment_id
+  type: relation
+  ref_entity: appointment
+- name: patient_name
+  type: string
+  required: true
+- name: due_on
+  type: date
+  required: true
+- name: reason
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - planned
+  - completed
+  - cancelled
+  default: planned
+- name: person_id
+  type: person
+  ref_entity: person
+  inherit_from: appointment_id
+  description: Copied from the appointment when the follow-up is created from that record.
+status_events:
+  completed: follow_up.completed
+  cancelled: follow_up.updated
+date_events:
+- field: due_on
+  event: follow_up.due
+  when_status:
+  - planned
+date_tasks:
+- id: follow_up_due
+  date_field: due_on
+  days_before: 1
+  status_field: status
+  when_status:
+  - planned
+  team: receptionist
+  title: Patient follow-up is due
+delete:
+  mode: restrict

@@ -1,7 +1,7 @@
 id: visit
 scope: customer
 name: Visit
-description: In-clinic encounter linked to an appointment
+description: Consultation record for an in-clinic encounter. Notes are staff-authored. This app does not diagnose or recommend treatment.
 allocate_code:
   prefix: V-
   start: 1001
@@ -28,16 +28,23 @@ fields:
   - in_progress
   - completed
   - cancelled
+- name: chief_complaint
+  type: string
+  description: Reason the patient came in, recorded by staff
 - name: notes
   type: string
+  description: Consultation notes recorded by staff
 - name: diagnosis
   type: string
-  description: Staff clinical note; not used in customer flows
+  description: Staff clinical note; not used in customer flows and not produced by an automated tool
 - name: person_id
   type: person
   description: Existing Qefro Person identity (Customer Hub)
   ref_entity: person
   inherit_from: appointment_id
+concurrency: optimistic
+delete:
+  mode: restrict
 status_events:
   in_progress: visit.updated
   completed: visit.updated

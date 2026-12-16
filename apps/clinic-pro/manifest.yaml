@@ -1,6 +1,6 @@
 id: clinic-pro
 name: Clinic Pro
-version: 1.3.4
+version: 1.4.0
 hosting: runtime
 description: Metadata-only clinic management Marketplace App executed by Qefro Runtime
   (no SDK, no custom server)
@@ -16,6 +16,8 @@ channels:
 entities:
 - patient
 - practitioner
+- department
+- schedule
 - appointment_slot
 - appointment
 - visit
@@ -23,6 +25,7 @@ entities:
 - prescription
 - invoice
 - payment
+- follow_up
 flows:
 - book-appointment
 - reschedule-appointment
@@ -35,6 +38,11 @@ flows:
 - create-prescription
 - create-invoice
 - record-payment
+- create-department
+- create-schedule
+- create-follow-up
+- remind-appointment
+- check-in-appointment
 events:
 - patient.created
 - patient.updated
@@ -51,6 +59,14 @@ events:
 - invoice.paid
 - invoice.overdue
 - payment.created
+- department.created
+- department.updated
+- schedule.created
+- schedule.updated
+- follow_up.created
+- follow_up.due
+- follow_up.completed
+- follow_up.updated
 permissions:
 - workflow.execute
 - storage.read
@@ -94,6 +110,22 @@ automation_templates:
       Your appointment is scheduled for {{entity.date}} {{entity.time}}.
 
       Please arrive 10 minutes early.
+- id: follow_up_due_whatsapp
+  name: WhatsApp when a follow-up is due
+  description: Message the workspace Person on the follow-up due date. Requires an approved WhatsApp template named follow_up_reminder.
+  trigger:
+    event: follow_up.due
+  actions:
+  - type: send_whatsapp
+    template: follow_up_reminder
+    parameters:
+    - "{{person.name}}"
+    - "{{entity.due_on}}"
+    - "{{entity.reason}}"
+    body: |
+      Hi {{person.name}},
+
+      Your follow-up is due on {{entity.due_on}}.
 
 followup_sequences:
 - id: patient_appointment_followup

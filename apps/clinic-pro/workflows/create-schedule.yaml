@@ -1,0 +1,85 @@
+id: create-schedule
+name: Create schedule
+description: Staff records weekly hours for a practitioner. This does not change the booking grid.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_practitioners
+  type: tool
+  tool: entity.practitioner.list
+  execution: runtime
+  output: practitioners
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+- id: ask_practitioner
+  type: ask
+  field: practitioner_id
+  message: Which practitioner?
+  empty_message: There are no active practitioners yet.
+  choices_from: practitioners
+  title_field: name
+  value_field: id
+  chip_prefix: doctor
+- id: list_departments
+  type: tool
+  tool: entity.department.list
+  execution: runtime
+  output: departments
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+- id: ask_department
+  type: ask
+  field: department_id
+  message: Which department?
+  empty_message: There are no active departments yet.
+  choices_from: departments
+  title_field: name
+  value_field: id
+  chip_prefix: department
+- id: ask_weekday
+  type: ask
+  field: weekday
+  message: Which weekday?
+  choices:
+  - id: monday
+    label: Monday
+  - id: tuesday
+    label: Tuesday
+  - id: wednesday
+    label: Wednesday
+  - id: thursday
+    label: Thursday
+  - id: friday
+    label: Friday
+  - id: saturday
+    label: Saturday
+  - id: sunday
+    label: Sunday
+- id: ask_start
+  type: ask
+  field: start_time
+  message: Start time (HH:MM)?
+- id: ask_end
+  type: ask
+  field: end_time
+  message: End time (HH:MM)?
+- id: save
+  type: tool
+  tool: entity.schedule.create
+  execution: runtime
+  input_map:
+    practitioner_id: practitioner_id
+    department_id: department_id
+    weekday: weekday
+    start_time: start_time
+    end_time: end_time
+    status: $literal:active
+- id: confirm
+  type: message
+  message: Schedule saved for {{weekday}} {{start_time}} to {{end_time}}.
+- id: done
+  type: complete

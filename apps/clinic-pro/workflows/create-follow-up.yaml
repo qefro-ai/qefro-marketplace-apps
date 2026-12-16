@@ -1,0 +1,54 @@
+id: create-follow-up
+name: Create follow-up
+description: Staff plans a follow-up from an appointment. Person is copied from that appointment.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_appointments
+  type: tool
+  tool: entity.appointment.list
+  execution: runtime
+  output: appointments
+  input_map:
+    limit: $literal:20
+- id: ask_appointment
+  type: ask
+  field: appointment_id
+  message: Which appointment is this follow-up for?
+  empty_message: There are no appointments to follow up yet.
+  choices_from: appointments
+  title_field: patient_name
+  value_field: id
+  chip_prefix: appointment
+- id: load_appointment
+  type: tool
+  tool: entity.appointment.get
+  execution: runtime
+  output: appointment
+  input_map:
+    id: appointment_id
+- id: ask_due
+  type: ask
+  field: due_on
+  message: Follow-up date?
+- id: ask_reason
+  type: ask
+  field: reason
+  message: Reason for the follow-up?
+- id: save
+  type: tool
+  tool: entity.follow_up.create
+  execution: runtime
+  input_map:
+    appointment_id: appointment_id
+    patient_name: appointment.patient_name
+    due_on: due_on
+    reason: reason
+    status: $literal:planned
+- id: confirm
+  type: message
+  message: Follow-up planned for {{appointment.patient_name}} on {{due_on}}.
+- id: done
+  type: complete

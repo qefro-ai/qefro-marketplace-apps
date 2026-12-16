@@ -1,0 +1,29 @@
+id: department
+name: Department
+description: Clinic department. Staff assignment is a record, not a role grant.
+allocate_code:
+  prefix: DP-
+  start: 1001
+  field: code
+title_field: name
+status_field: status
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+- name: notes
+  type: string
+status_events:
+  inactive: department.updated
+delete:
+  mode: restrict

@@ -420,3 +420,21 @@
     empty_title: No appointments yet
     empty_subtitle: Open the list and tap New to add your first record.
     empty_action_label: Open list
+- id: metric_follow_up
+  type: metric
+  title: Follow-ups
+  source: follow_ups
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: follow_ups
+- id: chart_appointments_by_status
+  type: chart
+  title: Appointments by status
+  source: appointments
+  options:
+    kind: bar
+    aggregate: count
+    group_by: status
+    empty_title: No appointment data available.

@@ -44,9 +44,24 @@
   entity: treatment
 - id: visits
   page: visits
-  title: Visits
+  title: Consultations
   icon: clipboard
   entity: visit
+- id: departments
+  page: departments
+  title: Departments
+  icon: list
+  entity: department
+- id: schedules
+  page: schedules
+  title: Schedules
+  icon: clock
+  entity: schedule
+- id: follow_ups
+  page: follow_ups
+  title: Follow-ups
+  icon: activity
+  entity: follow_up
 - id: contacts
   page: contacts
   title: Contacts

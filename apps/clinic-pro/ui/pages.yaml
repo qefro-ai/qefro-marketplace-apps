@@ -12,6 +12,10 @@
     span: 3
   - widget: metric_invoice
     span: 3
+  - widget: metric_follow_up
+    span: 3
+  - widget: chart_appointments_by_status
+    span: 9
   - widget: appointment_dash_status
     span: 4
   - widget: appointment_dash_table
@@ -41,8 +45,17 @@
   title: Treatments
   entity: treatment
 - id: visits
-  title: Visits
+  title: Consultations
   entity: visit
+- id: departments
+  title: Departments
+  entity: department
+- id: schedules
+  title: Schedules
+  entity: schedule
+- id: follow_ups
+  title: Follow-ups
+  entity: follow_up
 - id: contacts
   title: Contacts
   host: contacts
