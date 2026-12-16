@@ -1,0 +1,251 @@
+id: check-availability
+name: Check availability
+description: Look up an open desk, cabin, or room. Does not create a reservation.
+surfaces:
+- customer
+- staff
+trigger:
+  type: conversation
+steps:
+- id: ask_kind
+  type: ask
+  field: kind
+  message: Desk, cabin, or room?
+  choices:
+  - id: desk
+    label: Desk
+  - id: cabin
+    label: Cabin
+  - id: room
+    label: Room
+- id: branch_desk
+  type: condition
+  when: kind == desk
+  then: list_desks
+  else: branch_cabin
+- id: branch_cabin
+  type: condition
+  when: kind == cabin
+  then: list_cabins
+  else: list_rooms
+- id: list_desks
+  type: tool
+  tool: entity.desk.list
+  execution: runtime
+  output: units
+  input_map:
+    filter.status: $literal:available
+    limit: $literal:20
+  next: ask_desk
+- id: ask_desk
+  type: ask
+  field: desk_id
+  message: Which desk?
+  empty_message: There are no available desks right now.
+  choices_from: units
+  title_field: name
+  value_field: id
+  chip_prefix: desk
+  next: dates_desk
+- id: dates_desk
+  type: tool
+  tool: entity.desk_reservation.availability
+  execution: runtime
+  output: available_dates
+  input_map:
+    kind: $literal:dates
+    desk_id: desk_id
+  next: ask_date_desk
+- id: ask_date_desk
+  type: ask
+  field: date
+  message: Choose a date
+  empty_message: There are no open dates in the booking window.
+  choices_from: available_dates
+  title_field: label
+  value_field: value
+  chip_prefix: date
+  next: slots_desk
+- id: slots_desk
+  type: tool
+  tool: entity.desk_reservation.availability
+  execution: runtime
+  output: available_slots
+  input_map:
+    kind: $literal:slots
+    date: date
+    desk_id: desk_id
+  next: ask_time_desk
+- id: ask_time_desk
+  type: ask
+  field: time
+  message: Choose a time
+  empty_message: There are no open slots on that date.
+  choices_from: available_slots
+  title_field: label
+  value_field: time
+  chip_prefix: time
+  next: validate_desk
+- id: validate_desk
+  type: tool
+  tool: entity.desk_reservation.availability
+  execution: runtime
+  output: slot_check
+  input_map:
+    kind: $literal:validate
+    date: date
+    time: time
+    desk_id: desk_id
+  next: note_desk
+- id: note_desk
+  type: message
+  message: Desk is open on {{date}} at {{time}}.
+  next: done
+- id: list_cabins
+  type: tool
+  tool: entity.cabin.list
+  execution: runtime
+  output: units
+  input_map:
+    filter.status: $literal:available
+    limit: $literal:20
+  next: ask_cabin
+- id: ask_cabin
+  type: ask
+  field: cabin_id
+  message: Which cabin?
+  empty_message: There are no available cabins right now.
+  choices_from: units
+  title_field: name
+  value_field: id
+  chip_prefix: cabin
+  next: dates_cabin
+- id: dates_cabin
+  type: tool
+  tool: entity.cabin_reservation.availability
+  execution: runtime
+  output: available_dates
+  input_map:
+    kind: $literal:dates
+    cabin_id: cabin_id
+  next: ask_date_cabin
+- id: ask_date_cabin
+  type: ask
+  field: date
+  message: Choose a date
+  empty_message: There are no open dates in the booking window.
+  choices_from: available_dates
+  title_field: label
+  value_field: value
+  chip_prefix: date
+  next: slots_cabin
+- id: slots_cabin
+  type: tool
+  tool: entity.cabin_reservation.availability
+  execution: runtime
+  output: available_slots
+  input_map:
+    kind: $literal:slots
+    date: date
+    cabin_id: cabin_id
+  next: ask_time_cabin
+- id: ask_time_cabin
+  type: ask
+  field: time
+  message: Choose a time
+  empty_message: There are no open slots on that date.
+  choices_from: available_slots
+  title_field: label
+  value_field: time
+  chip_prefix: time
+  next: validate_cabin
+- id: validate_cabin
+  type: tool
+  tool: entity.cabin_reservation.availability
+  execution: runtime
+  output: slot_check
+  input_map:
+    kind: $literal:validate
+    date: date
+    time: time
+    cabin_id: cabin_id
+  next: note_cabin
+- id: note_cabin
+  type: message
+  message: Cabin is open on {{date}} at {{time}}.
+  next: done
+- id: list_rooms
+  type: tool
+  tool: entity.room.list
+  execution: runtime
+  output: units
+  input_map:
+    filter.status: $literal:available
+    limit: $literal:20
+  next: ask_room
+- id: ask_room
+  type: ask
+  field: room_id
+  message: Which room?
+  empty_message: There are no available rooms right now.
+  choices_from: units
+  title_field: name
+  value_field: id
+  chip_prefix: room
+  next: dates_room
+- id: dates_room
+  type: tool
+  tool: entity.room_reservation.availability
+  execution: runtime
+  output: available_dates
+  input_map:
+    kind: $literal:dates
+    room_id: room_id
+  next: ask_date_room
+- id: ask_date_room
+  type: ask
+  field: date
+  message: Choose a date
+  empty_message: There are no open dates in the booking window.
+  choices_from: available_dates
+  title_field: label
+  value_field: value
+  chip_prefix: date
+  next: slots_room
+- id: slots_room
+  type: tool
+  tool: entity.room_reservation.availability
+  execution: runtime
+  output: available_slots
+  input_map:
+    kind: $literal:slots
+    date: date
+    room_id: room_id
+  next: ask_time_room
+- id: ask_time_room
+  type: ask
+  field: time
+  message: Choose a time
+  empty_message: There are no open slots on that date.
+  choices_from: available_slots
+  title_field: label
+  value_field: time
+  chip_prefix: time
+  next: validate_room
+- id: validate_room
+  type: tool
+  tool: entity.room_reservation.availability
+  execution: runtime
+  output: slot_check
+  input_map:
+    kind: $literal:validate
+    date: date
+    time: time
+    room_id: room_id
+  next: note_room
+- id: note_room
+  type: message
+  message: Room is open on {{date}} at {{time}}.
+  next: done
+- id: done
+  type: complete

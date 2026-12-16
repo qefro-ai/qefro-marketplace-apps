@@ -1,0 +1,79 @@
+- id: dashboard
+  title: Dashboard
+  layout: dashboard-grid
+  widgets:
+  - widget: intro
+    span: 12
+  - widget: metric_members
+    span: 3
+  - widget: metric_desks
+    span: 3
+  - widget: metric_invoices
+    span: 3
+  - widget: metric_maintenance
+    span: 3
+  - widget: chart_desk_reservations
+    span: 12
+- id: locations
+  title: Locations
+  entity: location
+- id: buildings
+  title: Buildings
+  entity: building
+- id: floors
+  title: Floors
+  entity: floor
+- id: desks
+  title: Desks
+  entity: desk
+- id: cabins
+  title: Cabins
+  entity: cabin
+- id: rooms
+  title: Rooms
+  entity: room
+- id: plans
+  title: Plans
+  entity: plan
+- id: companies
+  title: Companies
+  entity: company
+- id: members
+  title: Members
+  entity: member
+- id: memberships
+  title: Memberships
+  entity: membership
+- id: desk-reservations
+  title: Desk reservations
+  entity: desk_reservation
+- id: cabin-reservations
+  title: Cabin reservations
+  entity: cabin_reservation
+- id: room-reservations
+  title: Room reservations
+  entity: room_reservation
+- id: deposits
+  title: Deposits
+  entity: deposit
+- id: invoices
+  title: Invoices
+  entity: invoice
+- id: payments
+  title: Payments
+  entity: payment
+- id: maintenance
+  title: Maintenance
+  entity: maintenance
+- id: enquiries
+  title: Enquiries
+  entity: membership_enquiry
+- id: contacts
+  title: Contacts
+  host: contacts
+- id: automations
+  title: Automations
+  host: automations
+- id: roles
+  title: Roles
+  host: roles

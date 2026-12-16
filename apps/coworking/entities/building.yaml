@@ -1,0 +1,29 @@
+id: building
+name: Building
+description: Building at a location.
+allocate_code:
+  prefix: BD-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: location_id
+  type: relation
+  ref_entity: location
+  required: true
+- name: name
+  type: string
+  required: true
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+delete:
+  mode: restrict
+title_field: name
+status_field: status

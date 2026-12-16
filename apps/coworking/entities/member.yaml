@@ -1,0 +1,37 @@
+id: member
+name: Member
+description: Coworking member bound to Customer Hub Person. Contact details stay on
+  the Person.
+allocate_code:
+  prefix: MB-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: display_name
+  type: string
+  required: true
+- name: company_id
+  type: relation
+  ref_entity: company
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  required: true
+scope: customer
+title_field: display_name
+delete:
+  mode: restrict
+status_events:
+  inactive: member.updated
+status_field: status

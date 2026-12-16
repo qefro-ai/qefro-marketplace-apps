@@ -1,0 +1,50 @@
+id: add-invoice-line
+name: Add invoice line
+description: Add a priced line. The line amount is computed on the server.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_invoices
+  type: tool
+  tool: entity.invoice.list
+  execution: runtime
+  output: invoices
+  input_map:
+    limit: $literal:20
+- id: ask_invoice
+  type: ask
+  field: invoice_id
+  message: Which invoice?
+  empty_message: There are no invoices yet.
+  choices_from: invoices
+  title_field: code
+  value_field: id
+  chip_prefix: invoice
+- id: ask_description
+  type: ask
+  field: description
+  message: Line description?
+- id: ask_quantity
+  type: ask
+  field: quantity
+  message: Quantity?
+- id: ask_price
+  type: ask
+  field: unit_price
+  message: Unit price?
+- id: save
+  type: tool
+  tool: entity.invoice_line.create
+  execution: runtime
+  input_map:
+    invoice_id: invoice_id
+    description: description
+    quantity: quantity
+    unit_price: unit_price
+- id: confirm
+  type: message
+  message: Line added. The invoice total is recomputed from lines.
+- id: done
+  type: complete

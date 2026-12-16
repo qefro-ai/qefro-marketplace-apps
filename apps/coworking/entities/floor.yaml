@@ -1,0 +1,31 @@
+id: floor
+name: Floor
+description: Floor inside a building.
+allocate_code:
+  prefix: FL-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: building_id
+  type: relation
+  ref_entity: building
+  required: true
+- name: name
+  type: string
+  required: true
+- name: level
+  type: integer
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+delete:
+  mode: restrict
+title_field: name
+status_field: status

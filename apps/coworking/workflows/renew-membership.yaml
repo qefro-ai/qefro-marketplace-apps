@@ -1,0 +1,50 @@
+id: renew-membership
+name: Renew membership
+description: Move the end date and mark the membership renewed. No proration is calculated.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_rows
+  type: tool
+  tool: entity.membership.list
+  execution: runtime
+  output: rows
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+- id: ask_row
+  type: ask
+  field: id
+  message: Which membership is renewing?
+  empty_message: There are no active memberships.
+  choices_from: rows
+  title_field: code
+  value_field: id
+  chip_prefix: membership
+- id: load
+  type: tool
+  tool: entity.membership.get
+  execution: runtime
+  output: row
+  input_map:
+    id: id
+- id: ask_end
+  type: ask
+  field: end_on
+  message: New end date?
+- id: save
+  type: tool
+  tool: entity.membership.update
+  execution: runtime
+  input_map:
+    id: id
+    version: row.version
+    end_on: end_on
+    status: $literal:renewed
+- id: confirm
+  type: message
+  message: Membership {{row.code}} renewed through {{end_on}}.
+- id: done
+  type: complete

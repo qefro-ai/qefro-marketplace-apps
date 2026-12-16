@@ -1,0 +1,242 @@
+id: coworking
+name: Coworking
+version: 1.0.0
+hosting: runtime
+description: Buildings, desks, memberships, reservations, and billing for a coworking
+  space.
+category: scheduling
+tags:
+- coworking
+- booking
+- runtime
+channels:
+- widget
+- whatsapp
+entities:
+- location
+- building
+- floor
+- desk
+- cabin
+- room
+- plan
+- company
+- member
+- membership
+- desk_reservation
+- cabin_reservation
+- room_reservation
+- deposit
+- invoice
+- invoice_line
+- payment
+- maintenance
+- membership_enquiry
+flows:
+- check-availability
+- quote-plan
+- reserve-desk
+- reserve-cabin
+- reserve-room
+- enquire-membership
+- check-in-desk
+- check-out-desk
+- check-in-cabin
+- check-out-cabin
+- check-in-room
+- check-out-room
+- renew-membership
+- create-invoice
+- add-invoice-line
+- record-payment
+- report-maintenance
+- remind-desk-reservation
+- remind-cabin-reservation
+- remind-room-reservation
+- remind-membership
+events:
+- cabin_reservation.cancelled
+- cabin_reservation.checked_in
+- cabin_reservation.checked_out
+- cabin_reservation.created
+- deposit.applied
+- deposit.refunded
+- desk_reservation.cancelled
+- desk_reservation.checked_in
+- desk_reservation.checked_out
+- desk_reservation.created
+- invoice.cancelled
+- invoice.issued
+- invoice.overdue
+- invoice.paid
+- invoice.partially_paid
+- maintenance.completed
+- member.created
+- member.updated
+- membership.cancelled
+- membership.expired
+- membership.expiry_due
+- membership.renewed
+- membership_enquiry.closed
+- payment.completed
+- payment.failed
+- room_reservation.cancelled
+- room_reservation.checked_in
+- room_reservation.checked_out
+- room_reservation.created
+permissions:
+- workflow.execute
+- storage.read
+- storage.write
+- storage.update
+- storage.delete
+capabilities:
+- theme.get
+- user.get
+- tenant.get
+- runtime.query
+- workflow.trigger
+- storage.read
+- storage.write
+settings:
+- key: timezone
+  type: string
+  default: Asia/Kolkata
+  description: IANA timezone for reservation slots
+- key: duration_minutes
+  type: number
+  default: 60
+  description: One slot length for every reservation. Hourly, daily, and monthly plans
+    do not change this window.
+- key: start_time
+  type: string
+  default: 08:00
+  description: Opening time HH:MM
+- key: end_time
+  type: string
+  default: '20:00'
+  description: Closing time HH:MM
+- key: closed_days
+  type: string
+  default: sunday
+  description: Comma-separated closed weekdays
+- key: date_window_days
+  type: number
+  default: 30
+  description: Days ahead to offer slots
+- key: blocking_statuses
+  type: string
+  default: reserved,checked_in
+  description: Reservation statuses that occupy a unit
+- key: currency
+  type: string
+  default: INR
+  description: ISO 4217 code stored as text
+automation_templates:
+- id: desk_reservation_whatsapp
+  name: WhatsApp for desk reservation
+  description: Requires an approved WhatsApp template named reservation_reminder.
+  trigger:
+    event: desk_reservation.created
+  actions:
+  - type: send_whatsapp
+    template: reservation_reminder
+    parameters:
+    - '{{person.name}}'
+    - '{{entity.unit_name}}'
+    - '{{entity.starts_at}}'
+    body: Hi {{person.name}}, this is a reminder from your coworking space.
+- id: cabin_reservation_whatsapp
+  name: WhatsApp for cabin reservation
+  description: Requires an approved WhatsApp template named reservation_reminder.
+  trigger:
+    event: cabin_reservation.created
+  actions:
+  - type: send_whatsapp
+    template: reservation_reminder
+    parameters:
+    - '{{person.name}}'
+    - '{{entity.unit_name}}'
+    - '{{entity.starts_at}}'
+    body: Hi {{person.name}}, this is a reminder from your coworking space.
+- id: room_reservation_whatsapp
+  name: WhatsApp for room reservation
+  description: Requires an approved WhatsApp template named reservation_reminder.
+  trigger:
+    event: room_reservation.created
+  actions:
+  - type: send_whatsapp
+    template: reservation_reminder
+    parameters:
+    - '{{person.name}}'
+    - '{{entity.unit_name}}'
+    - '{{entity.starts_at}}'
+    body: Hi {{person.name}}, this is a reminder from your coworking space.
+- id: membership_expiry_whatsapp
+  name: WhatsApp when a membership is near its end
+  description: Requires an approved WhatsApp template named membership_expiry.
+  trigger:
+    event: membership.expiry_due
+  actions:
+  - type: send_whatsapp
+    template: membership_expiry
+    parameters:
+    - '{{person.name}}'
+    - '{{entity.end_on}}'
+    body: Hi {{person.name}}, your membership ends on {{entity.end_on}}.
+triggers:
+- id: check_availability
+  workflow: check-availability
+  input_variable: availability_input
+  match:
+    intents:
+    - check availability
+    - is a desk free
+    - book a room
+  confirmation_message: Here is what is open.
+- id: quote_plan
+  workflow: quote-plan
+  input_variable: quote_input
+  match:
+    intents:
+    - quote a plan
+    - membership price
+    - how much is a desk
+  confirmation_message: Here is the plan price.
+- id: reserve_desk
+  workflow: reserve-desk
+  input_variable: desk_input
+  match:
+    intents:
+    - reserve a desk
+    - book a desk
+  confirmation_message: Desk reservation recorded.
+- id: enquire_membership
+  workflow: enquire-membership
+  input_variable: enquiry_input
+  match:
+    intents:
+    - membership enquiry
+    - ask about membership
+  confirmation_message: Enquiry recorded.
+conversation_slots:
+- id: date
+  labels:
+  - date
+  - tomorrow
+  - today
+  kind: date
+- id: time
+  labels:
+  - time
+  kind: time
+  chip_prefix: time
+- id: kind
+  labels:
+  - desk
+  - cabin
+  - room
+  kind: string
+ui:
+  name: Coworking
+  navigation_layout: sidebar

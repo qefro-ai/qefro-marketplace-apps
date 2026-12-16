@@ -1,0 +1,38 @@
+id: quote-plan
+name: Quote a plan
+description: Read a plan price. Does not create a membership or invoice.
+surfaces:
+- customer
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_plans
+  type: tool
+  tool: entity.plan.list
+  execution: runtime
+  output: plans
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+- id: ask_plan
+  type: ask
+  field: plan_id
+  message: Which plan should I quote?
+  empty_message: There are no active plans to quote.
+  choices_from: plans
+  title_field: name
+  value_field: id
+  chip_prefix: plan
+- id: load
+  type: tool
+  tool: entity.plan.get
+  execution: runtime
+  output: plan
+  input_map:
+    id: plan_id
+- id: confirm
+  type: message
+  message: '{{plan.name}} is {{plan.price}} {{plan.currency}} per {{plan.period}}.'
+- id: done
+  type: complete

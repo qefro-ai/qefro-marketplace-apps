@@ -1,0 +1,23 @@
+id: remind-desk-reservation
+name: Desk reservation reminder
+description: Event procedure after the reservation is created. WhatsApp delivery is
+  the reservation_reminder automation template.
+surfaces:
+- staff
+trigger:
+  type: event
+  event: desk_reservation.created
+steps:
+- id: load
+  type: tool
+  tool: entity.desk_reservation.get
+  execution: runtime
+  output: row
+  input_map:
+    id: record_id
+- id: note
+  type: activity
+  message: Reminder recorded for {{row.unit_name}} at {{row.starts_at}}.
+- id: done
+  type: complete
+  message: Reservation reminder is queued for WhatsApp template reservation_reminder.

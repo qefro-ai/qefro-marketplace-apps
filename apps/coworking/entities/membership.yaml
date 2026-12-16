@@ -1,0 +1,66 @@
+id: membership
+name: Membership
+description: Plan term for a member. Renewal changes the end date and status. It does
+  not prorate.
+allocate_code:
+  prefix: MS-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: member_id
+  type: relation
+  ref_entity: member
+  required: true
+- name: plan_id
+  type: relation
+  ref_entity: plan
+  required: true
+- name: company_id
+  type: relation
+  ref_entity: company
+- name: start_on
+  type: date
+- name: end_on
+  type: date
+  required: true
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - expired
+  - cancelled
+  - renewed
+  default: active
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+scope: customer
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+status_events:
+  expired: membership.expired
+  cancelled: membership.cancelled
+  renewed: membership.renewed
+date_events:
+- field: end_on
+  event: membership.expiry_due
+  when_status:
+  - active
+date_tasks:
+- id: membership_expiry
+  date_field: end_on
+  days_before: 3
+  status_field: status
+  when_status:
+  - active
+  team: billing
+  title: Membership end date is near
+status_field: status

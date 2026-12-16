@@ -29,7 +29,10 @@ ROOT = Path(__file__).resolve().parents[1]
 APPS = ROOT / "apps"
 
 # Grown as each reference package is added and validated.
-REFERENCE_APPS = ("clinic-pro",)
+REFERENCE_APPS = (
+    "clinic-pro",
+    "coworking",
+)
 
 FIELD_TYPES = {
     "string",

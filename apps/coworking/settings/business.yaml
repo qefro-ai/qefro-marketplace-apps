@@ -1,0 +1,41 @@
+settings:
+  timezone:
+    type: string
+    required: true
+    default: Asia/Kolkata
+    description: IANA timezone for reservation slots
+  duration_minutes:
+    type: number
+    required: true
+    default: 60
+    description: One slot length for every reservation
+  start_time:
+    type: string
+    required: true
+    default: 08:00
+    description: Opening time HH:MM
+  end_time:
+    type: string
+    required: true
+    default: '20:00'
+    description: Closing time HH:MM
+  closed_days:
+    type: string
+    required: false
+    default: sunday
+    description: Comma-separated closed weekdays
+  date_window_days:
+    type: number
+    required: true
+    default: 30
+    description: Days ahead to offer slots
+  blocking_statuses:
+    type: string
+    required: false
+    default: reserved,checked_in
+    description: Statuses that occupy a unit
+  currency:
+    type: string
+    required: true
+    default: INR
+    description: ISO 4217 code stored as text

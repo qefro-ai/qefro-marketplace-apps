@@ -1,0 +1,23 @@
+id: remind-membership
+name: Membership expiry reminder
+description: Event procedure when a membership end date is due. WhatsApp delivery
+  is membership_expiry.
+surfaces:
+- staff
+trigger:
+  type: event
+  event: membership.expiry_due
+steps:
+- id: load
+  type: tool
+  tool: entity.membership.get
+  execution: runtime
+  output: row
+  input_map:
+    id: record_id
+- id: note
+  type: activity
+  message: Expiry reminder recorded for membership {{row.code}} on {{row.end_on}}.
+- id: done
+  type: complete
+  message: Membership expiry reminder is queued for WhatsApp template membership_expiry.

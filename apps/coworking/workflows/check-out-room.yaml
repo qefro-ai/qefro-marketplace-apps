@@ -1,0 +1,45 @@
+id: check-out-room
+name: Check out room
+description: Check out a room reservation.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_rows
+  type: tool
+  tool: entity.room_reservation.list
+  execution: runtime
+  output: rows
+  input_map:
+    filter.status: $literal:checked_in
+    limit: $literal:20
+- id: ask_row
+  type: ask
+  field: id
+  message: Which reservation should we check out?
+  empty_message: There are no checked in reservations.
+  choices_from: rows
+  title_field: unit_name
+  value_field: id
+  chip_prefix: booking
+- id: load
+  type: tool
+  tool: entity.room_reservation.get
+  execution: runtime
+  output: row
+  input_map:
+    id: id
+- id: save
+  type: tool
+  tool: entity.room_reservation.update
+  execution: runtime
+  input_map:
+    id: id
+    version: row.version
+    status: $literal:checked_out
+- id: confirm
+  type: message
+  message: Check out recorded for {{row.unit_name}}.
+- id: done
+  type: complete

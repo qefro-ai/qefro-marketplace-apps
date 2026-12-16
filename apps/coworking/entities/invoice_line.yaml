@@ -1,0 +1,38 @@
+id: invoice_line
+name: Invoice line
+description: Line on an invoice. Amount is quantity times unit price.
+allocate_code:
+  prefix: IL-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: invoice_id
+  type: relation
+  ref_entity: invoice
+  required: true
+- name: description
+  type: string
+  required: true
+- name: quantity
+  type: integer
+  required: true
+- name: unit_price
+  type: float
+  format: currency
+  required: true
+- name: amount
+  type: float
+  format: currency
+  computed: true
+  readonly: true
+title_field: description
+concurrency: optimistic
+computed:
+- field: amount
+  op: multiply
+  left: quantity
+  right: unit_price

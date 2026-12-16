@@ -1,0 +1,42 @@
+id: deposit
+name: Deposit
+description: Held member deposit. Amount uses the currency display hint.
+allocate_code:
+  prefix: DP-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: member_id
+  type: relation
+  ref_entity: member
+  required: true
+- name: amount
+  type: float
+  format: currency
+  required: true
+- name: currency
+  type: string
+  default_from_setting: currency
+- name: status
+  type: enum
+  enum_values:
+  - held
+  - applied
+  - refunded
+  default: held
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+scope: customer
+title_field: code
+concurrency: optimistic
+status_events:
+  applied: deposit.applied
+  refunded: deposit.refunded
+status_field: status

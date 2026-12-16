@@ -1,0 +1,50 @@
+- id: intro
+  type: markdown
+  title: Coworking
+  options:
+    content: Locations, desks, memberships, reservations, and billing.
+- id: metric_members
+  type: metric
+  title: Members
+  source: members
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: members
+- id: metric_desks
+  type: metric
+  title: Desk reservations
+  source: desk-reservations
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: desk-reservations
+- id: metric_invoices
+  type: metric
+  title: Invoices
+  source: invoices
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: invoices
+- id: metric_maintenance
+  type: metric
+  title: Maintenance
+  source: maintenance
+  options:
+    aggregate: count
+    rows_path: items
+    label: Open and closed
+    navigate_to: maintenance
+- id: chart_desk_reservations
+  type: chart
+  title: Desk reservations by status
+  source: desk-reservations
+  options:
+    kind: bar
+    aggregate: count
+    group_by: status
+    empty_title: No desk reservations yet.
