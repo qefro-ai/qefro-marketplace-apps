@@ -32,6 +32,7 @@ APPS = ROOT / "apps"
 REFERENCE_APPS = (
     "clinic-pro",
     "coworking",
+    "inventory-orders",
 )
 
 FIELD_TYPES = {

@@ -1,0 +1,88 @@
+id: stock_balance
+name: Stock balance
+description: On-hand quantity for one product in one warehouse. received_quantity, issued_quantity,
+  and quantity_on_hand are computed from movement rows. Staff do not type on-hand.
+allocate_code:
+  prefix: SB-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: product_id
+  type: relation
+  ref_entity: product
+  required: true
+- name: warehouse_id
+  type: relation
+  ref_entity: warehouse
+  required: true
+- name: product_name
+  type: string
+- name: received_quantity
+  type: float
+  computed: true
+  readonly: true
+- name: issued_quantity
+  type: float
+  computed: true
+  readonly: true
+- name: quantity_on_hand
+  type: float
+  computed: true
+  readonly: true
+- name: status
+  type: enum
+  enum_values:
+  - in_stock
+  - reorder
+  - inactive
+  default: in_stock
+  description: reorder is set only when on-hand computes to zero after a positive receipt
+    sum.
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+computed:
+- field: received_quantity
+  op: relation_sum
+  relation: stock_receipt
+  foreign_key: stock_balance_id
+  sum_field: quantity
+- field: issued_quantity
+  op: relation_sum
+  relation: stock_issue
+  foreign_key: stock_balance_id
+  sum_field: quantity
+- field: quantity_on_hand
+  op: subtract
+  left: received_quantity
+  right: issued_quantity
+- field: status
+  op: status_from_number
+  source: quantity_on_hand
+  preserve:
+  - inactive
+  zero: reorder
+  positive: in_stock
+status_field: status
+status_events:
+  reorder: stock_balance.reorder
+views:
+- type: table
+  columns:
+  - code
+  - product_name
+  - quantity_on_hand
+  - status
+ui:
+  list:
+    default_view: table
+    queues:
+    - id: reorder
+      label: Zero on hand
+      filter:
+        status: reorder

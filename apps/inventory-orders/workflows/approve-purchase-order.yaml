@@ -1,0 +1,48 @@
+id: approve-purchase-order
+name: Approve purchase order
+description: Approval step, then set status to approved. A direct status edit is outside this
+  flow.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_orders
+  type: tool
+  tool: entity.purchase_order.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:draft
+    limit: $literal:20
+  output: orders
+- id: ask_order
+  type: ask
+  field: purchase_order_id
+  message: Which draft purchase order?
+  choices_from: orders
+  title_field: code
+  value_field: id
+  chip_prefix: order
+  empty_message: There are no draft purchase orders.
+- id: load
+  type: tool
+  tool: entity.purchase_order.get
+  execution: runtime
+  input_map:
+    id: purchase_order_id
+  output: purchase_order
+- id: approve
+  type: approval
+  message: Approve this purchase commitment?
+  approver: manager
+- id: save
+  type: tool
+  tool: entity.purchase_order.update
+  execution: runtime
+  input_map:
+    id: purchase_order_id
+    version: purchase_order.version
+    status: $literal:approved
+- id: done
+  type: complete
+  message: Purchase order approved.

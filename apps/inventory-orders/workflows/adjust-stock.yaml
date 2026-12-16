@@ -1,0 +1,68 @@
+id: adjust-stock
+name: Adjust stock
+description: Approval step, then one inbound or outbound movement. There is no adjustment
+  entity beyond the movement.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_balances
+  type: tool
+  tool: entity.stock_balance.list
+  execution: runtime
+  input_map:
+    limit: $literal:20
+  output: balances
+- id: ask_balance
+  type: ask
+  field: stock_balance_id
+  message: Which balance?
+  choices_from: balances
+  title_field: code
+  value_field: id
+  chip_prefix: balance
+  empty_message: There are no stock balances.
+- id: ask_direction
+  type: ask
+  field: direction
+  message: Add stock or remove stock?
+  choices:
+  - add
+  - remove
+- id: ask_quantity
+  type: ask
+  field: quantity
+  message: How many? Use a positive number.
+- id: approve
+  type: approval
+  message: Approve this stock adjustment?
+  approver: manager
+- id: branch
+  type: condition
+  when: direction == add
+  then: save_in
+  else: save_out
+- id: save_in
+  type: tool
+  tool: entity.stock_receipt.create
+  execution: runtime
+  input_map:
+    stock_balance_id: stock_balance_id
+    quantity: quantity
+    kind: $literal:adjustment_in
+    status: $literal:posted
+  next: done
+- id: save_out
+  type: tool
+  tool: entity.stock_issue.create
+  execution: runtime
+  input_map:
+    stock_balance_id: stock_balance_id
+    quantity: quantity
+    kind: $literal:adjustment_out
+    status: $literal:posted
+  next: done
+- id: done
+  type: complete
+  message: Stock adjustment recorded.

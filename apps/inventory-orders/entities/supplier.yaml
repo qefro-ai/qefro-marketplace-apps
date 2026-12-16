@@ -1,0 +1,29 @@
+id: supplier
+name: Supplier
+description: Supplier company. Not a Customer Hub Person.
+allocate_code:
+  prefix: SU-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: email
+  type: email
+- name: phone
+  type: phone
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict

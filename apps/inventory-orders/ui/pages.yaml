@@ -1,0 +1,76 @@
+- id: dashboard
+  title: Dashboard
+  layout: dashboard-grid
+  widgets:
+  - widget: intro
+    span: 12
+  - widget: metric_products
+    span: 3
+  - widget: metric_balances
+    span: 3
+  - widget: metric_sales
+    span: 3
+  - widget: metric_purchases
+    span: 3
+  - widget: chart_balances
+    span: 12
+- id: categories
+  title: Categories
+  entity: category
+- id: units
+  title: Units
+  entity: measure_unit
+- id: products
+  title: Products
+  entity: product
+- id: variants
+  title: Variants
+  entity: variant
+- id: warehouses
+  title: Warehouses
+  entity: warehouse
+- id: suppliers
+  title: Suppliers
+  entity: supplier
+- id: balances
+  title: Stock balances
+  entity: stock_balance
+- id: receipts-ledger
+  title: Inbound movements
+  entity: stock_receipt
+- id: issues
+  title: Outbound movements
+  entity: stock_issue
+- id: reservations
+  title: Reservations
+  entity: stock_reservation
+- id: purchase-orders
+  title: Purchase orders
+  entity: purchase_order
+- id: purchase-lines
+  title: Purchase lines
+  entity: purchase_order_line
+- id: goods-receipts
+  title: Goods receipts
+  entity: receipt
+- id: sales-orders
+  title: Sales orders
+  entity: sales_order
+- id: sales-lines
+  title: Sales lines
+  entity: sales_order_line
+- id: returns
+  title: Returns
+  entity: customer_return
+- id: enquiries
+  title: Supplier enquiries
+  entity: supplier_enquiry
+- id: contacts
+  title: Contacts
+  host: contacts
+- id: automations
+  title: Automations
+  host: automations
+- id: roles
+  title: Roles
+  host: roles

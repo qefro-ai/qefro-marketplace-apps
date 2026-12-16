@@ -1,0 +1,23 @@
+id: remind-sales-order
+name: Sales order reminder
+description: Runs after sales_order.created. FlowRunner has no WhatsApp send step. The order_confirmation
+  template sends the message.
+surfaces:
+- staff
+trigger:
+  type: event
+  event: sales_order.created
+steps:
+- id: load
+  type: tool
+  tool: entity.sales_order.get
+  execution: runtime
+  input_map:
+    id: record_id
+  output: sales_order
+- id: note
+  type: activity
+  message: Reminder recorded for order {{sales_order.code}}.
+- id: done
+  type: complete
+  message: Sales order reminder is queued for WhatsApp template order_confirmation.

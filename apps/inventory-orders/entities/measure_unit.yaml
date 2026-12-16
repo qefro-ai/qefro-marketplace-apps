@@ -1,0 +1,28 @@
+id: measure_unit
+name: Unit
+description: Unit of measure. Stored as a record because there is no unit field type.
+allocate_code:
+  prefix: UN-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+  unique: true
+- name: abbreviation
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict

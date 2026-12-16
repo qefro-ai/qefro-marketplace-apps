@@ -1,0 +1,37 @@
+id: stock_reservation
+name: Stock reservation
+description: Hold against quantity_on_hand. relation_caps rejects a hold whose sibling quantities
+  exceed on-hand. Release writes quantity 0 because the cap does not ignore status.
+allocate_code:
+  prefix: RS-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: stock_balance_id
+  type: relation
+  ref_entity: stock_balance
+  required: true
+- name: sales_order_id
+  type: relation
+  ref_entity: sales_order
+- name: quantity
+  type: float
+  required: true
+- name: status
+  type: enum
+  enum_values:
+  - held
+  - released
+  default: held
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+relation_caps:
+- field: quantity
+  relation: stock_balance_id
+  parent_field: quantity_on_hand

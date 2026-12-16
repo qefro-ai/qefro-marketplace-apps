@@ -1,0 +1,40 @@
+id: search-products
+name: Search products
+description: Pick an active product from entity.product.list. There is no search-index operation.
+surfaces:
+- customer
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_products
+  type: tool
+  tool: entity.product.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: products
+- id: ask_product
+  type: ask
+  field: product_id
+  message: Which product?
+  choices_from: products
+  title_field: name
+  value_field: id
+  chip_prefix: product
+  empty_message: There are no active products.
+- id: load
+  type: tool
+  tool: entity.product.get
+  execution: runtime
+  input_map:
+    id: product_id
+  output: product
+- id: report
+  type: message
+  message: '{{product.name}} SKU {{product.sku}} price {{product.price}} {{product.currency}}.
+    Reorder level {{product.reorder_level}} is stored and not compared to stock.'
+- id: done
+  type: complete
+  message: Product search finished.

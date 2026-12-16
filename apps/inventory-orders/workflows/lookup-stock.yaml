@@ -1,0 +1,57 @@
+id: lookup-stock
+name: Look up stock
+description: Read on-hand for one product and warehouse. Does not create a movement or a reservation.
+surfaces:
+- customer
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_products
+  type: tool
+  tool: entity.product.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: products
+- id: ask_product
+  type: ask
+  field: product_id
+  message: Which product?
+  choices_from: products
+  title_field: name
+  value_field: id
+  chip_prefix: product
+  empty_message: There are no active products.
+- id: list_balances
+  type: tool
+  tool: entity.stock_balance.list
+  execution: runtime
+  input_map:
+    filter.product_id: product_id
+    limit: $literal:20
+  output: balances
+- id: ask_balance
+  type: ask
+  field: stock_balance_id
+  message: Which warehouse balance?
+  choices_from: balances
+  title_field: code
+  value_field: id
+  chip_prefix: balance
+  empty_message: This product has no stock balance. Open one on the Stock balances page.
+- id: load
+  type: tool
+  tool: entity.stock_balance.get
+  execution: runtime
+  input_map:
+    id: stock_balance_id
+  output: balance
+- id: report
+  type: message
+  message: '{{balance.product_name}} on hand {{balance.quantity_on_hand}} (received {{balance.received_quantity}},
+    issued {{balance.issued_quantity}}).'
+- id: done
+  type: complete
+  message: Stock lookup finished.

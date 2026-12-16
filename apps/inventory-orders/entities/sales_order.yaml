@@ -1,0 +1,65 @@
+id: sales_order
+name: Sales order
+description: Customer order. The hold is a stock reservation, not a second copy of the quantity.
+  payment_status is a stored label.
+allocate_code:
+  prefix: SO-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: buyer_name
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - draft
+  - confirmed
+  - fulfilled
+  - cancelled
+  default: draft
+- name: payment_status
+  type: enum
+  enum_values:
+  - unpaid
+  - partial
+  - paid
+  default: unpaid
+- name: currency
+  type: string
+  default_from_setting: currency
+  description: ISO 4217 code stored as text. There is no currency field type.
+- name: notes
+  type: string
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer
+status_field: status
+status_events:
+  confirmed: sales_order.confirmed
+  fulfilled: sales_order.fulfilled
+  cancelled: sales_order.cancelled
+views:
+- type: table
+  columns:
+  - code
+  - buyer_name
+  - status
+  - payment_status
+ui:
+  list:
+    default_view: table
+    queues:
+    - id: to-fulfill
+      label: Confirmed
+      filter:
+        status: confirmed

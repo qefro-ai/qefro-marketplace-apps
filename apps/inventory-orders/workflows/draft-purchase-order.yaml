@@ -1,0 +1,82 @@
+id: draft-purchase-order
+name: Draft purchase order
+description: Create a draft purchase order and one line. Does not approve the commitment.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_suppliers
+  type: tool
+  tool: entity.supplier.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: suppliers
+- id: ask_supplier
+  type: ask
+  field: supplier_id
+  message: Which supplier?
+  choices_from: suppliers
+  title_field: name
+  value_field: id
+  chip_prefix: supplier
+  empty_message: There are no active suppliers.
+- id: list_products
+  type: tool
+  tool: entity.product.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: products
+- id: ask_product
+  type: ask
+  field: product_id
+  message: Which product?
+  choices_from: products
+  title_field: name
+  value_field: id
+  chip_prefix: product
+  empty_message: There are no active products.
+- id: load_product
+  type: tool
+  tool: entity.product.get
+  execution: runtime
+  input_map:
+    id: product_id
+  output: product
+- id: ask_quantity
+  type: ask
+  field: quantity
+  message: How many?
+- id: ask_price
+  type: ask
+  field: unit_price
+  message: Unit price?
+- id: save_po
+  type: tool
+  tool: entity.purchase_order.create
+  execution: runtime
+  input_map:
+    supplier_id: supplier_id
+    status: $literal:draft
+    payment_status: $literal:unpaid
+  output: purchase_order
+- id: save_line
+  type: tool
+  tool: entity.purchase_order_line.create
+  execution: runtime
+  input_map:
+    purchase_order_id: purchase_order.id
+    product_id: product_id
+    description: product.name
+    quantity: quantity
+    unit_price: unit_price
+- id: report
+  type: message
+  message: Draft {{purchase_order.code}} is recorded. It is not approved.
+- id: done
+  type: complete
+  message: Purchase order drafted.

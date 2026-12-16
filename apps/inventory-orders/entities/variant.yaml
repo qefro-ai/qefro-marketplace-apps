@@ -1,0 +1,34 @@
+id: variant
+name: Variant
+description: SKU variant of a product. Stock is kept on product and warehouse, not on the
+  variant, because an empty variant list would stop a flow.
+allocate_code:
+  prefix: VR-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: product_id
+  type: relation
+  ref_entity: product
+  required: true
+- name: name
+  type: string
+  required: true
+- name: sku
+  type: string
+  required: true
+  unique: true
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict

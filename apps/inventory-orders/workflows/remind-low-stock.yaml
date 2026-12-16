@@ -1,0 +1,23 @@
+id: remind-low-stock
+name: Zero stock reminder
+description: Runs when a balance status becomes reorder. That status means on-hand computed
+  to zero, not that it crossed reorder_level.
+surfaces:
+- staff
+trigger:
+  type: event
+  event: stock_balance.reorder
+steps:
+- id: load
+  type: tool
+  tool: entity.stock_balance.get
+  execution: runtime
+  input_map:
+    id: record_id
+  output: balance
+- id: note
+  type: activity
+  message: Balance {{balance.code}} is at zero on hand.
+- id: done
+  type: complete
+  message: Zero-stock reminder is queued for WhatsApp template low_stock.

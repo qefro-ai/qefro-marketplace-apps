@@ -1,0 +1,101 @@
+- id: dashboard
+  page: dashboard
+  title: Dashboard
+  icon: home
+- id: categories
+  page: categories
+  title: Categories
+  icon: list
+  entity: category
+- id: units
+  page: units
+  title: Units
+  icon: clipboard
+  entity: measure_unit
+- id: products
+  page: products
+  title: Products
+  icon: package
+  entity: product
+- id: variants
+  page: variants
+  title: Variants
+  icon: list
+  entity: variant
+- id: warehouses
+  page: warehouses
+  title: Warehouses
+  icon: map
+  entity: warehouse
+- id: suppliers
+  page: suppliers
+  title: Suppliers
+  icon: users
+  entity: supplier
+- id: balances
+  page: balances
+  title: Stock balances
+  icon: bar-chart
+  entity: stock_balance
+- id: receipts-ledger
+  page: receipts-ledger
+  title: Inbound movements
+  icon: package
+  entity: stock_receipt
+- id: issues
+  page: issues
+  title: Outbound movements
+  icon: activity
+  entity: stock_issue
+- id: reservations
+  page: reservations
+  title: Reservations
+  icon: clock
+  entity: stock_reservation
+- id: purchase-orders
+  page: purchase-orders
+  title: Purchase orders
+  icon: receipt
+  entity: purchase_order
+- id: purchase-lines
+  page: purchase-lines
+  title: Purchase lines
+  icon: file-text
+  entity: purchase_order_line
+- id: goods-receipts
+  page: goods-receipts
+  title: Goods receipts
+  icon: clipboard
+  entity: receipt
+- id: sales-orders
+  page: sales-orders
+  title: Sales orders
+  icon: credit-card
+  entity: sales_order
+- id: sales-lines
+  page: sales-lines
+  title: Sales lines
+  icon: file-text
+  entity: sales_order_line
+- id: returns
+  page: returns
+  title: Returns
+  icon: activity
+  entity: customer_return
+- id: enquiries
+  page: enquiries
+  title: Supplier enquiries
+  icon: file-text
+  entity: supplier_enquiry
+- id: contacts
+  page: contacts
+  title: Contacts
+  icon: users
+- id: automations
+  page: automations
+  title: Automations
+  icon: workflow
+- id: roles
+  page: roles
+  title: Roles
+  icon: settings
