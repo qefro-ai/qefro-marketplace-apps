@@ -85,6 +85,7 @@ steps:
   execution: runtime
   input_map:
     id: id
+    version: appointment.version
     date: date
     time: time
     scheduled_at: scheduled_at

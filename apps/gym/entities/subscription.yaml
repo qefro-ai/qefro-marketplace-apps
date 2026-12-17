@@ -1,0 +1,88 @@
+id: subscription
+name: Subscription
+description: Plan term for a member. Freeze and renewal update this row with version. They
+  do not prorate and they do not move the end date during a freeze.
+allocate_code:
+  prefix: SU-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: member_id
+  type: relation
+  ref_entity: member
+  required: true
+- name: plan_id
+  type: relation
+  ref_entity: plan
+  required: true
+- name: branch_id
+  type: relation
+  ref_entity: branch
+- name: start_on
+  type: date
+  default: current_date
+- name: end_on
+  type: date
+  required: true
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - frozen
+  - expired
+  - cancelled
+  default: active
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer
+status_field: status
+status_events:
+  frozen: subscription.frozen
+  expired: subscription.expired
+  cancelled: subscription.cancelled
+date_events:
+- field: end_on
+  event: subscription.expiry_due
+  when_status:
+  - active
+date_tasks:
+- id: subscription_expiry
+  date_field: end_on
+  days_before: 3
+  status_field: status
+  when_status:
+  - active
+  team: billing
+  title: Subscription end date is near
+views:
+- type: table
+  columns:
+  - code
+  - end_on
+  - status
+ui:
+  list:
+    default_view: table
+    queues:
+    - id: ending
+      label: Ends in 7 days
+      filter:
+        status: active
+      date_window:
+        field: end_on
+        range: next_7_days
+    - id: frozen
+      label: Frozen
+      filter:
+        status: frozen

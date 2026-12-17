@@ -1,0 +1,123 @@
+id: create-sales-order
+name: Create sales order
+description: Hold stock first, then record the order. The hold and the order are separate
+  writes.
+surfaces:
+- customer
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_products
+  type: tool
+  tool: entity.product.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: products
+- id: ask_product
+  type: ask
+  field: product_id
+  message: Which product?
+  choices_from: products
+  title_field: name
+  value_field: id
+  chip_prefix: product
+  empty_message: There are no active products.
+- id: load_product
+  type: tool
+  tool: entity.product.get
+  execution: runtime
+  input_map:
+    id: product_id
+  output: product
+- id: list_balances
+  type: tool
+  tool: entity.stock_balance.list
+  execution: runtime
+  input_map:
+    filter.product_id: product_id
+    limit: $literal:20
+  output: balances
+- id: ask_balance
+  type: ask
+  field: stock_balance_id
+  message: Which warehouse balance should be held?
+  choices_from: balances
+  title_field: code
+  value_field: id
+  chip_prefix: balance
+  empty_message: This product has no stock balance.
+- id: ask_quantity
+  type: ask
+  field: quantity
+  message: How many?
+- id: ask_buyer
+  type: ask
+  field: buyer_name
+  message: Buyer name for the order?
+- id: hold
+  type: tool
+  tool: entity.stock_reservation.create
+  execution: runtime
+  input_map:
+    stock_balance_id: stock_balance_id
+    quantity: quantity
+    status: $literal:held
+  output: reservation
+- id: save_order
+  type: tool
+  tool: entity.sales_order.create
+  execution: runtime
+  input_map:
+    buyer_name: buyer_name
+    status: $literal:draft
+    payment_status: $literal:unpaid
+  output: sales_order
+- id: reload_hold
+  type: tool
+  tool: entity.stock_reservation.get
+  execution: runtime
+  input_map:
+    id: reservation.id
+  output: reservation
+- id: link_hold
+  type: tool
+  tool: entity.stock_reservation.update
+  execution: runtime
+  input_map:
+    id: reservation.id
+    version: reservation.version
+    sales_order_id: sales_order.id
+- id: save_line
+  type: tool
+  tool: entity.sales_order_line.create
+  execution: runtime
+  input_map:
+    sales_order_id: sales_order.id
+    product_id: product_id
+    description: product.name
+    quantity: quantity
+    unit_price: product.price
+- id: reload
+  type: tool
+  tool: entity.sales_order.get
+  execution: runtime
+  input_map:
+    id: sales_order.id
+  output: sales_order
+- id: confirm_order
+  type: tool
+  tool: entity.sales_order.update
+  execution: runtime
+  input_map:
+    id: sales_order.id
+    version: sales_order.version
+    status: $literal:confirmed
+- id: report
+  type: message
+  message: Order {{sales_order.code}} is confirmed and the quantity is held.
+- id: done
+  type: complete
+  message: Sales order created.

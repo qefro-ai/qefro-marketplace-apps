@@ -1,0 +1,93 @@
+id: purchase_order
+name: Purchase order
+description: Supplier commitment. The approve flow uses an approval step before status becomes
+  approved. payment_status is a stored label, not a payment ledger.
+allocate_code:
+  prefix: PO-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: supplier_id
+  type: relation
+  ref_entity: supplier
+  required: true
+- name: status
+  type: enum
+  enum_values:
+  - draft
+  - approved
+  - received
+  - cancelled
+  default: draft
+- name: payment_status
+  type: enum
+  enum_values:
+  - unpaid
+  - partial
+  - paid
+  default: unpaid
+- name: currency
+  type: string
+  default_from_setting: currency
+  description: ISO 4217 code stored as text. There is no currency field type.
+- name: notes
+  type: string
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+status_field: status
+status_events:
+  approved: purchase_order.approved
+  received: purchase_order.received
+  cancelled: purchase_order.cancelled
+state_machine:
+  status_field: status
+  initial: draft
+  initial_state: draft
+  states:
+  - id: draft
+    name: draft
+  - id: approved
+    name: approved
+  - id: received
+    name: received
+    terminal: true
+  - id: cancelled
+    name: cancelled
+    terminal: true
+  transitions:
+  - from: draft
+    to: approved
+    name: approve
+  - from: draft
+    to: cancelled
+    name: cancel
+  - from: approved
+    to: received
+    name: receive
+  - from: approved
+    to: cancelled
+    name: cancel
+views:
+- type: table
+  columns:
+  - code
+  - status
+  - payment_status
+ui:
+  list:
+    default_view: table
+    queues:
+    - id: to-approve
+      label: Draft
+      filter:
+        status: draft
+    - id: to-receive
+      label: Approved
+      filter:
+        status: approved

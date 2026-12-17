@@ -1,0 +1,50 @@
+id: schedule
+name: Schedule
+description: Weekly practitioner hours stored as records. The booking engine still uses the workspace availability settings, not these rows.
+allocate_code:
+  prefix: SC-
+  start: 1001
+  field: code
+title_field: code
+status_field: status
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: practitioner_id
+  type: relation
+  ref_entity: practitioner
+  required: true
+- name: department_id
+  type: relation
+  ref_entity: department
+- name: weekday
+  type: enum
+  required: true
+  enum_values:
+  - monday
+  - tuesday
+  - wednesday
+  - thursday
+  - friday
+  - saturday
+  - sunday
+- name: start_time
+  type: string
+  required: true
+  label: Start (HH:MM)
+- name: end_time
+  type: string
+  required: true
+  label: End (HH:MM)
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+status_events:
+  inactive: schedule.updated
+delete:
+  mode: restrict

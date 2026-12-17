@@ -32,6 +32,9 @@ fields:
   type: person
   description: Existing Qefro Person identity (Customer Hub)
   ref_entity: person
+concurrency: optimistic
+delete:
+  mode: restrict
 status_events:
   in_progress: treatment.created
   completed: treatment.completed

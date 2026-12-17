@@ -1,0 +1,72 @@
+id: book-class
+name: Book a class
+description: Reserve seats on a scheduled class. The seat cap is relation_caps. This flow
+  does not lock the trainer.
+surfaces:
+- customer
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_classes
+  type: tool
+  tool: entity.class_session.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:scheduled
+    limit: $literal:20
+  output: classes
+- id: ask_class
+  type: ask
+  field: class_session_id
+  message: Which class?
+  choices_from: classes
+  title_field: name
+  value_field: id
+  chip_prefix: class
+  empty_message: There are no scheduled classes.
+- id: load_class
+  type: tool
+  tool: entity.class_session.get
+  execution: runtime
+  input_map:
+    id: class_session_id
+  output: class_session
+- id: list_members
+  type: tool
+  tool: entity.member.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: members
+- id: ask_member
+  type: ask
+  field: member_id
+  message: Which member?
+  choices_from: members
+  title_field: display_name
+  value_field: id
+  chip_prefix: member
+  empty_message: There are no active members.
+- id: ask_seats
+  type: ask
+  field: seats
+  message: How many seats?
+- id: save
+  type: tool
+  tool: entity.class_reservation.create
+  execution: runtime
+  input_map:
+    class_session_id: class_session_id
+    session_name: class_session.name
+    member_id: member_id
+    seats: seats
+    status: $literal:reserved
+- id: done
+  type: complete
+  message: Seats reserved.
+whatsapp_flow:
+  category: APPOINTMENT_BOOKING
+  title: Book a class
+  cta: Book

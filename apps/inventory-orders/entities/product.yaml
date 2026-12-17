@@ -1,0 +1,61 @@
+id: product
+name: Product
+description: Sellable product. SKU is unique and separate from the allocated code. reorder_level
+  is stored and is not compared to on-hand.
+allocate_code:
+  prefix: PR-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: sku
+  type: string
+  required: true
+  unique: true
+- name: category_id
+  type: relation
+  ref_entity: category
+- name: measure_unit_id
+  type: relation
+  ref_entity: measure_unit
+- name: description
+  type: string
+- name: price
+  type: float
+  format: currency
+- name: currency
+  type: string
+  default_from_setting: currency
+  description: ISO 4217 code stored as text. There is no currency field type.
+- name: reorder_level
+  type: float
+  default: 0
+  description: Staff threshold. The runtime cannot compare it to quantity_on_hand.
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict
+catalog:
+  enabled: true
+  type: product
+  mapping:
+    title: name
+    description: description
+    price: price
+    currency: currency
+  publish_when:
+    field: status
+    in:
+    - active

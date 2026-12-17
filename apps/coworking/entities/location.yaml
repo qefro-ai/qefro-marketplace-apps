@@ -1,0 +1,28 @@
+id: location
+name: Location
+description: Coworking site. Booking uses the workspace timezone, not a per-site timezone
+  field.
+allocate_code:
+  prefix: LC-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: city
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+delete:
+  mode: restrict
+title_field: name
+status_field: status

@@ -1,0 +1,33 @@
+id: trainer
+name: Trainer
+description: Trainer. Contact fields are operational text, not a Customer Hub Person. A class
+  session locks the trainer with exclusive capacity.
+allocate_code:
+  prefix: TR-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: branch_id
+  type: relation
+  ref_entity: branch
+- name: email
+  type: email
+- name: phone
+  type: phone
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict

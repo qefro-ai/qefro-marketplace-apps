@@ -1,0 +1,48 @@
+id: customer_return
+name: Customer return
+description: Return document for a fulfilled order. The return flow also writes a stock_receipt.
+  It does not release a reservation and it does not change the order status.
+allocate_code:
+  prefix: RT-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: sales_order_id
+  type: relation
+  ref_entity: sales_order
+  required: true
+- name: product_id
+  type: relation
+  ref_entity: product
+  required: true
+- name: stock_balance_id
+  type: relation
+  ref_entity: stock_balance
+  required: true
+- name: quantity
+  type: float
+  required: true
+- name: reason
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - recorded
+  - void
+  default: recorded
+- name: person_id
+  type: person
+  ref_entity: person
+  inherit_from: sales_order_id
+  description: Copied from the sales order. Not supplied by the model.
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer
+status_events:
+  recorded: customer_return.recorded

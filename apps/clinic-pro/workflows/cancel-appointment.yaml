@@ -29,12 +29,20 @@ steps:
   title_field: patient_name
   value_field: id
   chip_prefix: appointment
+- id: load
+  type: tool
+  tool: entity.appointment.get
+  execution: runtime
+  output: appointment
+  input_map:
+    id: id
 - id: run
   type: tool
   tool: entity.appointment.update
   execution: runtime
   input_map:
     id: id
+    version: appointment.version
     status: $constants.cancelled
 - id: confirm
   type: message

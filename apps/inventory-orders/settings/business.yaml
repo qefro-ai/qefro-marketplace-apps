@@ -1,0 +1,6 @@
+settings:
+  currency:
+    type: string
+    required: true
+    default: INR
+    description: ISO 4217 code stored as text

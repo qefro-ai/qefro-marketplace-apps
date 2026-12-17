@@ -1,0 +1,43 @@
+id: stock_receipt
+name: Stock receipt
+description: Inbound movement. Quantity is positive. This row, not the goods-receipt document,
+  increases on-hand. Setting quantity to 0 drops it from the sum; status does not.
+allocate_code:
+  prefix: RI-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: stock_balance_id
+  type: relation
+  ref_entity: stock_balance
+  required: true
+- name: quantity
+  type: float
+  required: true
+- name: kind
+  type: enum
+  enum_values:
+  - receipt
+  - return_in
+  - adjustment_in
+  default: receipt
+- name: reference
+  type: string
+- name: occurred_at
+  type: datetime
+- name: status
+  type: enum
+  enum_values:
+  - posted
+  - void
+  default: posted
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+status_events:
+  posted: stock_receipt.posted

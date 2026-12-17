@@ -1,0 +1,47 @@
+id: enquire-membership
+name: Membership enquiry
+description: Record a membership question. Does not create a member or charge a plan.
+surfaces:
+- customer
+- staff
+whatsapp_flow:
+  category: LEAD_GENERATION
+  title: Membership enquiry
+  cta: Send
+trigger:
+  type: conversation
+steps:
+- id: list_plans
+  type: tool
+  tool: entity.plan.list
+  execution: runtime
+  output: plans
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+- id: ask_plan
+  type: ask
+  field: plan_id
+  message: Which plan is this about?
+  empty_message: There are no active plans to ask about.
+  choices_from: plans
+  title_field: name
+  value_field: id
+  chip_prefix: plan
+- id: ask_message
+  type: ask
+  field: message
+  message: What would you like to know?
+- id: save
+  type: tool
+  tool: entity.membership_enquiry.create
+  execution: runtime
+  input_map:
+    plan_id: plan_id
+    message: message
+    status: $literal:open
+- id: confirm
+  type: message
+  message: Your membership enquiry has been recorded.
+- id: done
+  type: complete

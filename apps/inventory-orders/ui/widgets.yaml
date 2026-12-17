@@ -1,0 +1,50 @@
+- id: intro
+  type: markdown
+  title: Inventory and orders
+  options:
+    content: Products, movements, reservations, purchase orders, and sales orders.
+- id: metric_products
+  type: metric
+  title: Products
+  source: products
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: products
+- id: metric_balances
+  type: metric
+  title: Balances
+  source: balances
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: balances
+- id: metric_sales
+  type: metric
+  title: Sales orders
+  source: sales-orders
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: sales-orders
+- id: metric_purchases
+  type: metric
+  title: Purchase orders
+  source: purchase-orders
+  options:
+    aggregate: count
+    rows_path: items
+    label: Total
+    navigate_to: purchase-orders
+- id: chart_balances
+  type: chart
+  title: Balances by status
+  source: balances
+  options:
+    kind: bar
+    aggregate: count
+    group_by: status
+    empty_title: No stock balances yet.

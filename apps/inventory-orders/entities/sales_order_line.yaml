@@ -1,0 +1,47 @@
+id: sales_order_line
+name: Sales order line
+description: Line on a sales order. Amount is quantity times unit price.
+allocate_code:
+  prefix: SL-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: sales_order_id
+  type: relation
+  ref_entity: sales_order
+  required: true
+- name: product_id
+  type: relation
+  ref_entity: product
+  required: true
+- name: variant_id
+  type: relation
+  ref_entity: variant
+- name: description
+  type: string
+  required: true
+- name: quantity
+  type: float
+  required: true
+- name: unit_price
+  type: float
+  format: currency
+  required: true
+- name: amount
+  type: float
+  format: currency
+  computed: true
+  readonly: true
+title_field: description
+concurrency: optimistic
+delete:
+  mode: restrict
+computed:
+- field: amount
+  op: multiply
+  left: quantity
+  right: unit_price

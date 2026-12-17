@@ -1,0 +1,34 @@
+id: room
+name: Room
+description: Meeting room. A reservation locks it with exclusive capacity. Seat count
+  is stored and not a limited-capacity mode.
+allocate_code:
+  prefix: RM-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: floor_id
+  type: relation
+  ref_entity: floor
+  required: true
+- name: name
+  type: string
+  required: true
+- name: seats
+  type: integer
+  description: Stored size. availability.capacity.mode limited is not used.
+- name: status
+  type: enum
+  enum_values:
+  - available
+  - occupied
+  - out_of_service
+  default: available
+delete:
+  mode: restrict
+title_field: name
+status_field: status

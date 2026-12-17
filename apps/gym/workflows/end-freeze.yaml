@@ -1,0 +1,44 @@
+id: end-freeze
+name: End a freeze
+description: Set a frozen subscription back to active. Does not edit the freeze row and does
+  not extend end_on.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_rows
+  type: tool
+  tool: entity.subscription.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:frozen
+    limit: $literal:20
+  output: rows
+- id: ask_row
+  type: ask
+  field: id
+  message: Which frozen subscription?
+  choices_from: rows
+  title_field: code
+  value_field: id
+  chip_prefix: subscription
+  empty_message: There are no frozen subscriptions.
+- id: load
+  type: tool
+  tool: entity.subscription.get
+  execution: runtime
+  input_map:
+    id: id
+  output: row
+- id: save
+  type: tool
+  tool: entity.subscription.update
+  execution: runtime
+  input_map:
+    id: id
+    version: row.version
+    status: $literal:active
+- id: done
+  type: complete
+  message: Subscription is active again.

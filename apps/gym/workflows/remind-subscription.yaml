@@ -1,0 +1,23 @@
+id: remind-subscription
+name: Subscription expiry reminder
+description: Runs on subscription.expiry_due. FlowRunner has no WhatsApp send step. The membership_expiry
+  template sends the message.
+surfaces:
+- staff
+trigger:
+  type: event
+  event: subscription.expiry_due
+steps:
+- id: load
+  type: tool
+  tool: entity.subscription.get
+  execution: runtime
+  input_map:
+    id: record_id
+  output: subscription
+- id: note
+  type: activity
+  message: Expiry reminder recorded for {{subscription.code}} on {{subscription.end_on}}.
+- id: done
+  type: complete
+  message: Expiry reminder is queued for WhatsApp template membership_expiry.

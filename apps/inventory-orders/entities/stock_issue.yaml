@@ -1,0 +1,42 @@
+id: stock_issue
+name: Stock issue
+description: Outbound movement. Quantity is positive. relation_sum cannot negate a column,
+  so issues are their own entity. Setting quantity to 0 drops the row from the sum.
+allocate_code:
+  prefix: IS-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: stock_balance_id
+  type: relation
+  ref_entity: stock_balance
+  required: true
+- name: quantity
+  type: float
+  required: true
+- name: kind
+  type: enum
+  enum_values:
+  - sale
+  - adjustment_out
+  default: sale
+- name: reference
+  type: string
+- name: occurred_at
+  type: datetime
+- name: status
+  type: enum
+  enum_values:
+  - posted
+  - void
+  default: posted
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+status_events:
+  posted: stock_issue.posted

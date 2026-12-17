@@ -1,0 +1,122 @@
+id: receive-stock
+name: Receive stock
+description: Record a goods receipt and one inbound movement, then mark the purchase order
+  received. One receipt closes the order.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_orders
+  type: tool
+  tool: entity.purchase_order.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:approved
+    limit: $literal:20
+  output: orders
+- id: ask_order
+  type: ask
+  field: purchase_order_id
+  message: Which approved purchase order?
+  choices_from: orders
+  title_field: code
+  value_field: id
+  chip_prefix: order
+  empty_message: There are no approved purchase orders.
+- id: load_order
+  type: tool
+  tool: entity.purchase_order.get
+  execution: runtime
+  input_map:
+    id: purchase_order_id
+  output: purchase_order
+- id: list_warehouses
+  type: tool
+  tool: entity.warehouse.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: warehouses
+- id: ask_warehouse
+  type: ask
+  field: warehouse_id
+  message: Which warehouse?
+  choices_from: warehouses
+  title_field: name
+  value_field: id
+  chip_prefix: warehouse
+  empty_message: There are no active warehouses.
+- id: list_products
+  type: tool
+  tool: entity.product.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: products
+- id: ask_product
+  type: ask
+  field: product_id
+  message: Which product arrived?
+  choices_from: products
+  title_field: name
+  value_field: id
+  chip_prefix: product
+  empty_message: There are no active products.
+- id: list_balances
+  type: tool
+  tool: entity.stock_balance.list
+  execution: runtime
+  input_map:
+    filter.product_id: product_id
+    filter.warehouse_id: warehouse_id
+    limit: $literal:20
+  output: balances
+- id: ask_balance
+  type: ask
+  field: stock_balance_id
+  message: Which balance receives the goods?
+  choices_from: balances
+  title_field: code
+  value_field: id
+  chip_prefix: balance
+  empty_message: Open a stock balance for this product and warehouse first.
+- id: ask_quantity
+  type: ask
+  field: quantity
+  message: How many arrived?
+- id: save_receipt
+  type: tool
+  tool: entity.receipt.create
+  execution: runtime
+  input_map:
+    purchase_order_id: purchase_order_id
+    warehouse_id: warehouse_id
+    stock_balance_id: stock_balance_id
+    product_id: product_id
+    quantity: quantity
+    status: $literal:recorded
+  output: receipt
+- id: save_movement
+  type: tool
+  tool: entity.stock_receipt.create
+  execution: runtime
+  input_map:
+    stock_balance_id: stock_balance_id
+    quantity: quantity
+    kind: $literal:receipt
+    reference: purchase_order.code
+    status: $literal:posted
+- id: close_order
+  type: tool
+  tool: entity.purchase_order.update
+  execution: runtime
+  input_map:
+    id: purchase_order_id
+    version: purchase_order.version
+    status: $literal:received
+- id: done
+  type: complete
+  message: Goods received and the purchase order is marked received.

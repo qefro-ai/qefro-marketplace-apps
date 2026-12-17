@@ -1,0 +1,41 @@
+settings:
+  timezone:
+    type: string
+    required: true
+    default: Asia/Kolkata
+    description: IANA timezone for class slots
+  duration_minutes:
+    type: number
+    required: true
+    default: 60
+    description: One slot length for every class
+  start_time:
+    type: string
+    required: true
+    default: 06:00
+    description: Opening time HH:MM
+  end_time:
+    type: string
+    required: true
+    default: '21:00'
+    description: Closing time HH:MM
+  closed_days:
+    type: string
+    required: false
+    default: ''
+    description: Comma-separated closed weekdays
+  date_window_days:
+    type: number
+    required: true
+    default: 21
+    description: Days ahead to offer class slots
+  blocking_statuses:
+    type: string
+    required: false
+    default: scheduled
+    description: Class statuses that occupy a trainer
+  currency:
+    type: string
+    required: true
+    default: INR
+    description: ISO 4217 code stored as text

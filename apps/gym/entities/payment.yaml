@@ -1,0 +1,50 @@
+id: payment
+name: Payment
+description: Payment against an invoice. The allocation cannot exceed the invoice total.
+allocate_code:
+  prefix: PM-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: invoice_id
+  type: relation
+  ref_entity: invoice
+  required: true
+- name: amount
+  type: float
+  format: currency
+  required: true
+- name: method
+  type: enum
+  enum_values:
+  - cash
+  - card
+  - upi
+  default: cash
+- name: status
+  type: enum
+  enum_values:
+  - completed
+  - failed
+  default: completed
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: invoice_id
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+scope: customer
+relation_caps:
+- field: amount
+  relation: invoice_id
+  parent_field: total_amount
+status_events:
+  completed: payment.completed
+  failed: payment.failed

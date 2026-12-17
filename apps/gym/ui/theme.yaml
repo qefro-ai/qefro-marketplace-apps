@@ -1,0 +1,7 @@
+primary: '#3b1d4a'
+secondary: '#24122e'
+accent: '#d06a4f'
+background: '#f7f3f5'
+surface: '#ffffff'
+text: '#24122e'
+navigation_layout: sidebar

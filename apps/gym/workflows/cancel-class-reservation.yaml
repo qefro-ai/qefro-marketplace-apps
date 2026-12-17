@@ -1,0 +1,45 @@
+id: cancel-class-reservation
+name: Cancel a class reservation
+description: Set seats to 0 and status to cancelled so the seat cap releases the seats.
+surfaces:
+- customer
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_rows
+  type: tool
+  tool: entity.class_reservation.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:reserved
+    limit: $literal:20
+  output: rows
+- id: ask_row
+  type: ask
+  field: id
+  message: Which reservation?
+  choices_from: rows
+  title_field: session_name
+  value_field: id
+  chip_prefix: reservation
+  empty_message: There are no reserved seats.
+- id: load
+  type: tool
+  tool: entity.class_reservation.get
+  execution: runtime
+  input_map:
+    id: id
+  output: row
+- id: save
+  type: tool
+  tool: entity.class_reservation.update
+  execution: runtime
+  input_map:
+    id: id
+    version: row.version
+    seats: $literal:0
+    status: $literal:cancelled
+- id: done
+  type: complete
+  message: Reservation cancelled and the seats were released.

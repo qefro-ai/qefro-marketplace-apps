@@ -1,0 +1,44 @@
+id: release-reservation
+name: Release reservation
+description: Set a held reservation quantity to 0. The cap counts quantity, not status.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_rows
+  type: tool
+  tool: entity.stock_reservation.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:held
+    limit: $literal:20
+  output: rows
+- id: ask_row
+  type: ask
+  field: id
+  message: Which hold should be released?
+  choices_from: rows
+  title_field: code
+  value_field: id
+  chip_prefix: hold
+  empty_message: There are no held reservations.
+- id: load
+  type: tool
+  tool: entity.stock_reservation.get
+  execution: runtime
+  input_map:
+    id: id
+  output: row
+- id: save
+  type: tool
+  tool: entity.stock_reservation.update
+  execution: runtime
+  input_map:
+    id: id
+    version: row.version
+    quantity: $literal:0
+    status: $literal:released
+- id: done
+  type: complete
+  message: Reservation released.

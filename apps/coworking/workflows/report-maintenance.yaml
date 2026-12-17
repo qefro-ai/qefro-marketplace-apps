@@ -1,0 +1,41 @@
+id: report-maintenance
+name: Report maintenance
+description: Record a maintenance request for a desk, cabin, or room.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: ask_kind
+  type: ask
+  field: kind
+  message: Desk, cabin, or room?
+  choices:
+  - id: desk
+    label: Desk
+  - id: cabin
+    label: Cabin
+  - id: room
+    label: Room
+- id: ask_unit
+  type: ask
+  field: unit_name
+  message: Which unit?
+- id: ask_description
+  type: ask
+  field: description
+  message: What needs attention?
+- id: save
+  type: tool
+  tool: entity.maintenance.create
+  execution: runtime
+  input_map:
+    kind: kind
+    unit_name: unit_name
+    description: description
+    status: $literal:open
+- id: confirm
+  type: message
+  message: Maintenance request recorded for {{unit_name}}.
+- id: done
+  type: complete

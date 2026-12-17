@@ -1,0 +1,153 @@
+id: inventory-orders
+name: Inventory and orders
+version: 1.0.0
+hosting: runtime
+description: Products, warehouses, purchase orders, stock movements, reservations, and sales
+  orders.
+category: commerce
+tags:
+- inventory
+- orders
+- runtime
+channels:
+- widget
+- whatsapp
+entities:
+- category
+- measure_unit
+- product
+- variant
+- warehouse
+- supplier
+- stock_balance
+- stock_receipt
+- stock_issue
+- stock_reservation
+- purchase_order
+- purchase_order_line
+- receipt
+- sales_order
+- sales_order_line
+- customer_return
+- supplier_enquiry
+flows:
+- lookup-stock
+- search-products
+- create-sales-order
+- enquire-supplier
+- draft-purchase-order
+- approve-purchase-order
+- adjust-stock
+- receive-stock
+- return-sale
+- release-reservation
+- fulfill-sales-order
+- remind-sales-order
+- remind-low-stock
+events:
+- customer_return.recorded
+- purchase_order.approved
+- purchase_order.cancelled
+- purchase_order.received
+- receipt.recorded
+- sales_order.cancelled
+- sales_order.confirmed
+- sales_order.created
+- sales_order.fulfilled
+- stock_balance.reorder
+- stock_issue.posted
+- stock_receipt.posted
+- supplier_enquiry.closed
+permissions:
+- workflow.execute
+- storage.read
+- storage.write
+- storage.update
+- storage.delete
+capabilities:
+- theme.get
+- user.get
+- tenant.get
+- runtime.query
+- workflow.trigger
+- storage.read
+- storage.write
+settings:
+- key: currency
+  type: string
+  default: INR
+  description: ISO 4217 code stored as text
+automation_templates:
+- id: order_confirmation_whatsapp
+  name: WhatsApp when a sales order is created
+  description: Requires an approved WhatsApp template named order_confirmation.
+  trigger:
+    event: sales_order.created
+  actions:
+  - type: send_whatsapp
+    template: order_confirmation
+    parameters:
+    - '{{person.name}}'
+    - '{{entity.code}}'
+    - '{{entity.status}}'
+    body: Hi {{person.name}}, order {{entity.code}} is recorded.
+- id: low_stock_whatsapp
+  name: WhatsApp when on-hand computes to zero
+  description: Requires an approved WhatsApp template named low_stock. Fires on stock_balance.reorder,
+    which is zero on-hand after receipts, not a reorder_level comparison.
+  trigger:
+    event: stock_balance.reorder
+  actions:
+  - type: send_whatsapp
+    template: low_stock
+    parameters:
+    - '{{entity.code}}'
+    - '{{entity.quantity_on_hand}}'
+    body: Stock balance {{entity.code}} is at zero on hand.
+triggers:
+- id: lookup_stock
+  workflow: lookup-stock
+  input_variable: stock_input
+  match:
+    intents:
+    - check stock
+    - how many are on hand
+    - stock lookup
+  confirmation_message: Here is the on-hand quantity.
+- id: search_products
+  workflow: search-products
+  input_variable: product_input
+  match:
+    intents:
+    - find a product
+    - search products
+    - product sku
+  confirmation_message: Here is the product.
+- id: create_sales_order
+  workflow: create-sales-order
+  input_variable: order_input
+  match:
+    intents:
+    - create an order
+    - sell this product
+    - new sales order
+  confirmation_message: The order is held and confirmed.
+- id: enquire_supplier
+  workflow: enquire-supplier
+  input_variable: enquiry_input
+  match:
+    intents:
+    - ask a supplier
+    - supplier enquiry
+  confirmation_message: The supplier enquiry is recorded.
+- id: draft_purchase_order
+  workflow: draft-purchase-order
+  input_variable: po_input
+  match:
+    intents:
+    - draft a purchase order
+    - buy from a supplier
+  confirmation_message: The purchase order is a draft.
+ui:
+  name: Inventory and orders
+  navigation_layout: sidebar

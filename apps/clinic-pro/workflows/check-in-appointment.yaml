@@ -1,0 +1,45 @@
+id: check-in-appointment
+name: Check in appointment
+description: Reception moves an appointment into the waiting-room queue.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_appointments
+  type: tool
+  tool: entity.appointment.list
+  execution: runtime
+  output: appointments
+  input_map:
+    filter.status: $literal:scheduled
+    limit: $literal:20
+- id: ask_appointment
+  type: ask
+  field: id
+  message: Which appointment is checking in?
+  empty_message: There are no scheduled appointments to check in.
+  choices_from: appointments
+  title_field: patient_name
+  value_field: id
+  chip_prefix: appointment
+- id: load
+  type: tool
+  tool: entity.appointment.get
+  execution: runtime
+  output: appointment
+  input_map:
+    id: id
+- id: save
+  type: tool
+  tool: entity.appointment.update
+  execution: runtime
+  input_map:
+    id: id
+    version: appointment.version
+    status: $literal:checked_in
+- id: confirm
+  type: message
+  message: "{{appointment.patient_name}} is checked in."
+- id: done
+  type: complete

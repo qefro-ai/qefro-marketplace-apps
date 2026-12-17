@@ -1,0 +1,39 @@
+id: maintenance
+name: Maintenance
+description: Maintenance request for a desk, cabin, or room.
+allocate_code:
+  prefix: MN-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: unit_name
+  type: string
+  required: true
+- name: kind
+  type: enum
+  enum_values:
+  - desk
+  - cabin
+  - room
+  required: true
+- name: description
+  type: string
+  required: true
+- name: reported_on
+  type: date
+  default: current_date
+- name: status
+  type: enum
+  enum_values:
+  - open
+  - in_progress
+  - done
+  default: open
+title_field: unit_name
+status_events:
+  done: maintenance.completed
+status_field: status

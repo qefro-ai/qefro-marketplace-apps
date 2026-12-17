@@ -1,0 +1,61 @@
+id: freeze-membership
+name: Freeze membership
+description: Write a freeze row and set the subscription to frozen. Two writes. end_on stays
+  where it is.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_rows
+  type: tool
+  tool: entity.subscription.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: rows
+- id: ask_row
+  type: ask
+  field: subscription_id
+  message: Which subscription should freeze?
+  choices_from: rows
+  title_field: code
+  value_field: id
+  chip_prefix: subscription
+  empty_message: There are no active subscriptions.
+- id: load
+  type: tool
+  tool: entity.subscription.get
+  execution: runtime
+  input_map:
+    id: subscription_id
+  output: row
+- id: ask_end
+  type: ask
+  field: end_on
+  message: Freeze until which date?
+- id: ask_reason
+  type: ask
+  field: reason
+  message: Reason?
+- id: save_freeze
+  type: tool
+  tool: entity.freeze.create
+  execution: runtime
+  input_map:
+    subscription_id: subscription_id
+    end_on: end_on
+    reason: reason
+    status: $literal:active
+- id: save_subscription
+  type: tool
+  tool: entity.subscription.update
+  execution: runtime
+  input_map:
+    id: subscription_id
+    version: row.version
+    status: $literal:frozen
+- id: done
+  type: complete
+  message: Subscription frozen. The end date was not moved.

@@ -1,0 +1,58 @@
+id: enquire-supplier
+name: Enquire with a supplier
+description: Record a question about one product. Does not draft a purchase order.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_suppliers
+  type: tool
+  tool: entity.supplier.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: suppliers
+- id: ask_supplier
+  type: ask
+  field: supplier_id
+  message: Which supplier?
+  choices_from: suppliers
+  title_field: name
+  value_field: id
+  chip_prefix: supplier
+  empty_message: There are no active suppliers.
+- id: list_products
+  type: tool
+  tool: entity.product.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: products
+- id: ask_product
+  type: ask
+  field: product_id
+  message: Which product?
+  choices_from: products
+  title_field: name
+  value_field: id
+  chip_prefix: product
+  empty_message: There are no active products.
+- id: ask_message
+  type: ask
+  field: message
+  message: What should we ask the supplier?
+- id: save
+  type: tool
+  tool: entity.supplier_enquiry.create
+  execution: runtime
+  input_map:
+    supplier_id: supplier_id
+    product_id: product_id
+    message: message
+    status: $literal:open
+- id: done
+  type: complete
+  message: Supplier enquiry recorded.

@@ -1,0 +1,99 @@
+id: desk_reservation
+name: Desk reservation
+description: Booking for one desk. Overlap uses exclusive capacity on desk_id. The
+  lock window is the workspace duration, not the plan period.
+allocate_code:
+  prefix: DR-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: desk_id
+  type: relation
+  ref_entity: desk
+  required: true
+- name: unit_name
+  type: string
+- name: plan_id
+  type: relation
+  ref_entity: plan
+- name: member_id
+  type: relation
+  ref_entity: member
+- name: period
+  type: enum
+  enum_values:
+  - hourly
+  - daily
+  - monthly
+  description: Stored plan period. It does not change the overlap window.
+- name: starts_at
+  type: datetime
+  required: true
+- name: ends_at
+  type: datetime
+- name: date
+  type: date
+- name: time
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - reserved
+  - checked_in
+  - checked_out
+  - cancelled
+  default: reserved
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+scope: customer
+title_field: unit_name
+concurrency: optimistic
+delete:
+  mode: restrict
+status_events:
+  checked_in: desk_reservation.checked_in
+  checked_out: desk_reservation.checked_out
+  cancelled: desk_reservation.cancelled
+views:
+- type: table
+  columns:
+  - unit_name
+  - date
+  - time
+  - status
+  - period
+- type: calendar
+  start_field: starts_at
+  title_field: unit_name
+ui:
+  list:
+    default_view: table
+    queues:
+    - id: today
+      label: Today
+      date_window:
+        field: starts_at
+        range: today
+      sort:
+        starts_at: asc
+    - id: in-house
+      label: Checked in
+      filter:
+        status: checked_in
+      sort:
+        starts_at: asc
+availability:
+  booking:
+    datetime_field: starts_at
+  capacity:
+    mode: exclusive
+    resource:
+      field: desk_id
+status_field: status

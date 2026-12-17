@@ -1,0 +1,88 @@
+id: fulfill-sales-order
+name: Fulfill sales order
+description: Post an outbound movement for the held quantity, release the hold, then mark
+  the order fulfilled. These are separate writes.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_orders
+  type: tool
+  tool: entity.sales_order.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:confirmed
+    limit: $literal:20
+  output: orders
+- id: ask_order
+  type: ask
+  field: sales_order_id
+  message: Which order should be fulfilled?
+  choices_from: orders
+  title_field: code
+  value_field: id
+  chip_prefix: order
+  empty_message: There are no confirmed orders.
+- id: load_order
+  type: tool
+  tool: entity.sales_order.get
+  execution: runtime
+  input_map:
+    id: sales_order_id
+  output: sales_order
+- id: list_holds
+  type: tool
+  tool: entity.stock_reservation.list
+  execution: runtime
+  input_map:
+    filter.sales_order_id: sales_order_id
+    filter.status: $literal:held
+    limit: $literal:20
+  output: holds
+- id: ask_hold
+  type: ask
+  field: reservation_id
+  message: Which hold ships?
+  choices_from: holds
+  title_field: code
+  value_field: id
+  chip_prefix: hold
+  empty_message: This order has no held reservation.
+- id: load_hold
+  type: tool
+  tool: entity.stock_reservation.get
+  execution: runtime
+  input_map:
+    id: reservation_id
+  output: reservation
+- id: save_issue
+  type: tool
+  tool: entity.stock_issue.create
+  execution: runtime
+  input_map:
+    stock_balance_id: reservation.stock_balance_id
+    quantity: reservation.quantity
+    kind: $literal:sale
+    reference: sales_order.code
+    status: $literal:posted
+- id: release
+  type: tool
+  tool: entity.stock_reservation.update
+  execution: runtime
+  input_map:
+    id: reservation_id
+    version: reservation.version
+    quantity: $literal:0
+    status: $literal:released
+- id: close_order
+  type: tool
+  tool: entity.sales_order.update
+  execution: runtime
+  input_map:
+    id: sales_order_id
+    version: sales_order.version
+    status: $literal:fulfilled
+- id: done
+  type: complete
+  message: Order fulfilled and the hold released.

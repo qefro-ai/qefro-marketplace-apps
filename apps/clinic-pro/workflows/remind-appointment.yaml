@@ -1,0 +1,25 @@
+id: remind-appointment
+name: Appointment reminder
+description: >
+  Runs after appointment.created. FlowRunner has no WhatsApp send step.
+  The appointment_reminder automation template delivers the WhatsApp message.
+surfaces:
+- staff
+enabled: true
+trigger:
+  type: event
+  event: appointment.created
+steps:
+- id: load
+  type: tool
+  tool: entity.appointment.get
+  execution: runtime
+  output: appointment
+  input_map:
+    id: record_id
+- id: note
+  type: activity
+  message: Reminder recorded for {{appointment.patient_name}} on {{appointment.date}} at {{appointment.time}}.
+- id: done
+  type: complete
+  message: Appointment reminder is queued for WhatsApp template appointment_reminder.

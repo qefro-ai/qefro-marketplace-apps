@@ -1,0 +1,27 @@
+id: branch
+name: Branch
+description: Gym branch. Timezone is a workspace setting, not a field on the branch.
+allocate_code:
+  prefix: BH-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: address
+  type: string
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+concurrency: optimistic
+delete:
+  mode: restrict

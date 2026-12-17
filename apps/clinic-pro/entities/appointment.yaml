@@ -40,6 +40,45 @@ fields:
   type: person
   description: Existing Qefro Person identity (Customer Hub)
   ref_entity: person
+title_field: patient_name
+status_field: status
+views:
+- type: table
+  columns:
+  - patient_name
+  - practitioner_name
+  - date
+  - time
+  - status
+- type: calendar
+  start_field: scheduled_at
+  title_field: patient_name
+concurrency: optimistic
+delete:
+  mode: restrict
+ui:
+  list:
+    default_view: table
+    queues:
+    - id: waiting-room
+      label: Waiting room
+      filter:
+        status: checked_in
+      sort:
+        scheduled_at: asc
+    - id: today
+      label: Today
+      date_window:
+        field: scheduled_at
+        range: today
+      sort:
+        scheduled_at: asc
+    - id: to-confirm
+      label: To confirm
+      filter:
+        status: scheduled
+      sort:
+        scheduled_at: asc
 status_events:
   confirmed: appointment.updated
   checked_in: appointment.updated

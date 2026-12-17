@@ -1,0 +1,117 @@
+id: reserve-desk
+name: Reserve desk
+description: Book one desk after the availability runtime validates the slot.
+surfaces:
+- customer
+- staff
+whatsapp_flow:
+  category: APPOINTMENT_BOOKING
+  title: Reserve desk
+  cta: Reserve
+trigger:
+  type: conversation
+steps:
+- id: list_units
+  type: tool
+  tool: entity.desk.list
+  execution: runtime
+  output: units
+  input_map:
+    filter.status: $literal:available
+    limit: $literal:20
+- id: ask_unit
+  type: ask
+  field: desk_id
+  message: Which desk?
+  empty_message: There are no available desks right now.
+  choices_from: units
+  title_field: name
+  value_field: id
+  chip_prefix: desk
+- id: list_plans
+  type: tool
+  tool: entity.plan.list
+  execution: runtime
+  output: plans
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+- id: ask_plan
+  type: ask
+  field: plan_id
+  message: Which plan?
+  empty_message: There are no active plans right now.
+  choices_from: plans
+  title_field: name
+  value_field: id
+  chip_prefix: plan
+- id: load_plan
+  type: tool
+  tool: entity.plan.get
+  execution: runtime
+  output: plan
+  input_map:
+    id: plan_id
+- id: list_dates
+  type: tool
+  tool: entity.desk_reservation.availability
+  execution: runtime
+  output: available_dates
+  input_map:
+    kind: $literal:dates
+    desk_id: desk_id
+- id: ask_date
+  type: ask
+  field: date
+  message: Choose a date
+  empty_message: There are no open dates in the booking window.
+  choices_from: available_dates
+  title_field: label
+  value_field: value
+  chip_prefix: date
+- id: list_slots
+  type: tool
+  tool: entity.desk_reservation.availability
+  execution: runtime
+  output: available_slots
+  input_map:
+    kind: $literal:slots
+    date: date
+    desk_id: desk_id
+- id: ask_time
+  type: ask
+  field: time
+  message: Choose a time
+  empty_message: There are no open slots on that date.
+  choices_from: available_slots
+  title_field: label
+  value_field: time
+  chip_prefix: time
+- id: validate_slot
+  type: tool
+  tool: entity.desk_reservation.availability
+  execution: runtime
+  output: slot_check
+  input_map:
+    kind: $literal:validate
+    date: date
+    time: time
+    desk_id: desk_id
+- id: save
+  type: tool
+  tool: entity.desk_reservation.create
+  execution: runtime
+  input_map:
+    desk_id: desk_id
+    unit_name: name
+    plan_id: plan_id
+    period: plan.period
+    starts_at: starts_at
+    date: date
+    time: time
+    status: $literal:reserved
+- id: confirm
+  type: message
+  message: Desk reserved for {{date}} at {{time}}.
+- id: done
+  type: complete

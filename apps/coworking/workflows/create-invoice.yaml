@@ -1,0 +1,43 @@
+id: create-invoice
+name: Create invoice
+description: Open an invoice shell. Line amounts are computed later.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_members
+  type: tool
+  tool: entity.member.list
+  execution: runtime
+  output: members
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+- id: ask_member
+  type: ask
+  field: member_id
+  message: Which member is this invoice for?
+  empty_message: There are no active members.
+  choices_from: members
+  title_field: display_name
+  value_field: id
+  chip_prefix: member
+- id: ask_due
+  type: ask
+  field: due_on
+  message: Due date?
+- id: save
+  type: tool
+  tool: entity.invoice.create
+  execution: runtime
+  output: invoice
+  input_map:
+    member_id: member_id
+    due_on: due_on
+    status: $literal:draft
+- id: confirm
+  type: message
+  message: Draft invoice {{invoice.code}} is open. Add a line next.
+- id: done
+  type: complete

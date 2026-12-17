@@ -1,0 +1,38 @@
+id: plan
+name: Plan
+description: Hourly, daily, or monthly price. Currency is a text code, not a field
+  type.
+allocate_code:
+  prefix: PL-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: name
+  type: string
+  required: true
+- name: period
+  type: enum
+  enum_values:
+  - hourly
+  - daily
+  - monthly
+  required: true
+- name: price
+  type: float
+  format: currency
+  required: true
+- name: currency
+  type: string
+  default_from_setting: currency
+- name: status
+  type: enum
+  enum_values:
+  - active
+  - inactive
+  default: active
+title_field: name
+status_field: status

@@ -1,0 +1,126 @@
+id: invoice
+name: Invoice
+description: Member invoice. Totals are computed from lines and payments. Tax amount
+  is stored; there is no tax-rate field type.
+allocate_code:
+  prefix: IN-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: member_id
+  type: relation
+  ref_entity: member
+- name: company_id
+  type: relation
+  ref_entity: company
+- name: status
+  type: enum
+  enum_values:
+  - draft
+  - issued
+  - partially_paid
+  - paid
+  - overdue
+  - cancelled
+  default: issued
+- name: currency
+  type: string
+  default_from_setting: currency
+- name: issue_on
+  type: date
+  default: current_date
+- name: due_on
+  type: date
+- name: tax_category
+  type: string
+- name: subtotal
+  type: float
+  format: currency
+  computed: true
+  readonly: true
+- name: tax_amount
+  type: float
+  format: currency
+  default: 0
+- name: total_amount
+  type: float
+  format: currency
+  computed: true
+  readonly: true
+- name: paid_amount
+  type: float
+  format: currency
+  computed: true
+  readonly: true
+- name: outstanding_amount
+  type: float
+  format: currency
+  computed: true
+  readonly: true
+- name: taxes
+  type: json
+- name: person_id
+  type: person
+  ref_entity: person
+  description: Customer Hub Person. Not supplied by the model.
+  inherit_from: member_id
+scope: customer
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+computed:
+- field: subtotal
+  op: relation_sum
+  relation: invoice_line
+  foreign_key: invoice_id
+  sum_field: amount
+- field: total_amount
+  op: add
+  left: subtotal
+  right: tax_amount
+- field: paid_amount
+  op: relation_sum
+  relation: payment
+  foreign_key: invoice_id
+  sum_field: amount
+- field: outstanding_amount
+  op: subtract
+  left: total_amount
+  right: paid_amount
+- field: status
+  op: status_from_number
+  source: outstanding_amount
+  preserve:
+  - cancelled
+  - draft
+  - overdue
+  zero: paid
+  positive: issued
+  partial:
+    field: paid_amount
+    status: partially_paid
+tax:
+  enabled: true
+  tax_category_field: tax_category
+  taxable_amount_field: subtotal
+  tax_amount_field: tax_amount
+  total_amount_field: total_amount
+  taxes_field: taxes
+status_events:
+  issued: invoice.issued
+  partially_paid: invoice.partially_paid
+  paid: invoice.paid
+  overdue: invoice.overdue
+  cancelled: invoice.cancelled
+date_events:
+- field: due_on
+  event: invoice.overdue
+  when_status:
+  - issued
+  - partially_paid
+status_field: status

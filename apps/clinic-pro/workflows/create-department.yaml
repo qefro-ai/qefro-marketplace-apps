@@ -1,0 +1,25 @@
+id: create-department
+name: Create department
+description: Staff adds a clinic department
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: ask_name
+  type: ask
+  field: name
+  message: Department name?
+- id: save
+  type: tool
+  tool: entity.department.create
+  execution: runtime
+  input_map:
+    name: name
+    notes: notes
+    status: $literal:active
+- id: confirm
+  type: message
+  message: Department {{name}} added.
+- id: done
+  type: complete

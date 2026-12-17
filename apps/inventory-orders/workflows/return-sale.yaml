@@ -1,0 +1,91 @@
+id: return-sale
+name: Return a sale
+description: Write a return document and an inbound movement for a fulfilled order. Does not
+  release a hold.
+surfaces:
+- staff
+trigger:
+  type: conversation
+steps:
+- id: list_orders
+  type: tool
+  tool: entity.sales_order.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:fulfilled
+    limit: $literal:20
+  output: orders
+- id: ask_order
+  type: ask
+  field: sales_order_id
+  message: Which fulfilled order?
+  choices_from: orders
+  title_field: code
+  value_field: id
+  chip_prefix: order
+  empty_message: There are no fulfilled orders.
+- id: list_products
+  type: tool
+  tool: entity.product.list
+  execution: runtime
+  input_map:
+    filter.status: $literal:active
+    limit: $literal:20
+  output: products
+- id: ask_product
+  type: ask
+  field: product_id
+  message: Which product is coming back?
+  choices_from: products
+  title_field: name
+  value_field: id
+  chip_prefix: product
+  empty_message: There are no active products.
+- id: list_balances
+  type: tool
+  tool: entity.stock_balance.list
+  execution: runtime
+  input_map:
+    filter.product_id: product_id
+    limit: $literal:20
+  output: balances
+- id: ask_balance
+  type: ask
+  field: stock_balance_id
+  message: Which balance receives the return?
+  choices_from: balances
+  title_field: code
+  value_field: id
+  chip_prefix: balance
+  empty_message: This product has no stock balance.
+- id: ask_quantity
+  type: ask
+  field: quantity
+  message: How many are returning?
+- id: ask_reason
+  type: ask
+  field: reason
+  message: Reason?
+- id: save_return
+  type: tool
+  tool: entity.customer_return.create
+  execution: runtime
+  input_map:
+    sales_order_id: sales_order_id
+    product_id: product_id
+    stock_balance_id: stock_balance_id
+    quantity: quantity
+    reason: reason
+    status: $literal:recorded
+- id: save_movement
+  type: tool
+  tool: entity.stock_receipt.create
+  execution: runtime
+  input_map:
+    stock_balance_id: stock_balance_id
+    quantity: quantity
+    kind: $literal:return_in
+    status: $literal:posted
+- id: done
+  type: complete
+  message: Return recorded and stock increased.

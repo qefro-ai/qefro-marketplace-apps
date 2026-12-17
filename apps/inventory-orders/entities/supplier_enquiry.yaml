@@ -1,0 +1,35 @@
+id: supplier_enquiry
+name: Supplier enquiry
+description: Question to a supplier about a product. Does not create a purchase order.
+allocate_code:
+  prefix: EQ-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: supplier_id
+  type: relation
+  ref_entity: supplier
+  required: true
+- name: product_id
+  type: relation
+  ref_entity: product
+  required: true
+- name: message
+  type: string
+  required: true
+- name: status
+  type: enum
+  enum_values:
+  - open
+  - closed
+  default: open
+title_field: message
+concurrency: optimistic
+delete:
+  mode: restrict
+status_events:
+  closed: supplier_enquiry.closed

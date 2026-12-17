@@ -1,0 +1,49 @@
+id: receipt
+name: Goods receipt
+description: Receipt document. It does not change on-hand. The receive flow also writes a
+  stock_receipt movement, which is the ledger row.
+allocate_code:
+  prefix: GR-
+  start: 1001
+  field: code
+fields:
+- name: code
+  type: string
+  unique: true
+  readonly: true
+- name: purchase_order_id
+  type: relation
+  ref_entity: purchase_order
+  required: true
+- name: warehouse_id
+  type: relation
+  ref_entity: warehouse
+  required: true
+- name: stock_balance_id
+  type: relation
+  ref_entity: stock_balance
+  required: true
+- name: product_id
+  type: relation
+  ref_entity: product
+  required: true
+- name: quantity
+  type: float
+  required: true
+- name: received_on
+  type: date
+  default: current_date
+- name: status
+  type: enum
+  enum_values:
+  - recorded
+  - void
+  default: recorded
+- name: notes
+  type: string
+title_field: code
+concurrency: optimistic
+delete:
+  mode: restrict
+status_events:
+  recorded: receipt.recorded
